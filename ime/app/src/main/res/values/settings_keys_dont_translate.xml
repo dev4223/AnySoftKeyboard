@@ -129,6 +129,8 @@
     <string name="settings_key_extension_keyboard_enabled">settings_key_extension_keyboard_enabled</string>
 
     <string name="settings_key_gesture_typing">settings_key_gesture_typing</string>
+    <string name="settings_key_touch_trajectory_correction">settings_key_touch_trajectory_correction</string>
+    <string name="settings_key_space_bar_slide_moves_cursor">settings_key_space_bar_slide_moves_cursor</string>
 
     <string name="settings_key_bool_should_swap_punctuation_and_space">settings_key_bool_should_swap_punctuation_and_space</string>
 
@@ -298,6 +300,7 @@
     <string name="settings_key_persistent_layout_per_package_id">settings_key_persistent_layout_per_package_id</string>
     <string name="settings_key_double_space_to_period">double_space_to_period</string>
     <string name="user_dict_editor_key">user_dict_editor_key</string>
+    <string name="ignored_words_dict_editor_key">ignored_words_dict_editor_key</string>
     <string name="abbreviation_dict_editor_key">abbreviation_dict_editor_key</string>
 
     <string name="tweaks_group_key">tweaks</string>
@@ -346,4 +349,7 @@
     <string name="settings_key_zoom_percent_in_landscape">settings_key_zoom_percent_in_landscape</string>
 
     <string name="settings_key_bottom_extra_padding_in_portrait">settings_key_bottom_extra_padding_in_portrait</string>
+    <string name="settings_key_radical_overlay_dir">settings_key_radical_overlay_dir</string>
+    <string name="settings_key_radical_overlay_reset">settings_key_radical_overlay_reset</string>
+    <string name="settings_key_radical_overlay_refresh">settings_key_radical_overlay_refresh</string>
 </resources>

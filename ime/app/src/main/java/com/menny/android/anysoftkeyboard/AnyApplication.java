@@ -16,6 +16,7 @@
 
 package com.menny.android.anysoftkeyboard;
 
+import android.app.Application;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -25,21 +26,18 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.os.Looper;
 import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.util.Pair;
-import androidx.multidex.MultiDexApplication;
-import com.anysoftkeyboard.AnySoftKeyboard;
 import com.anysoftkeyboard.addons.AddOnsFactory;
 import com.anysoftkeyboard.android.NightMode;
 import com.anysoftkeyboard.base.utils.Logger;
 import com.anysoftkeyboard.base.utils.NullLogProvider;
 import com.anysoftkeyboard.chewbacca.ChewbaccaUncaughtExceptionHandler;
 import com.anysoftkeyboard.devicespecific.DeviceSpecific;
-import com.anysoftkeyboard.devicespecific.DeviceSpecificV15;
-import com.anysoftkeyboard.devicespecific.DeviceSpecificV16;
 import com.anysoftkeyboard.devicespecific.DeviceSpecificV19;
 import com.anysoftkeyboard.devicespecific.DeviceSpecificV24;
 import com.anysoftkeyboard.devicespecific.DeviceSpecificV26;
@@ -75,7 +73,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class AnyApplication extends MultiDexApplication {
+public class AnyApplication extends Application {
 
   static final String PREF_KEYS_FIRST_INSTALLED_APP_VERSION =
       "settings_key_first_app_version_installed";
@@ -168,14 +166,13 @@ public class AnyApplication extends MultiDexApplication {
     }
   }
 
-  private static DeviceSpecific createDeviceSpecificImplementation(final int apiLevel) {
-    if (apiLevel < 16) return new DeviceSpecificV15();
-    if (apiLevel < 19) return new DeviceSpecificV16();
-    if (apiLevel < 24) return new DeviceSpecificV19();
-    if (apiLevel < 26) return new DeviceSpecificV24();
-    if (apiLevel < 28) return new DeviceSpecificV26();
-    if (apiLevel < 29) return new DeviceSpecificV28();
-    return new DeviceSpecificV29();
+  private static DeviceSpecific createDeviceSpecificImplementation() {
+    if (Build.VERSION.SDK_INT < 24) return new DeviceSpecificV19();
+    if (Build.VERSION.SDK_INT < 26) return new DeviceSpecificV24();
+    if (Build.VERSION.SDK_INT < 28) return new DeviceSpecificV26();
+    if (Build.VERSION.SDK_INT < 29) return new DeviceSpecificV28();
+    if (Build.VERSION.SDK_INT < 33) return new DeviceSpecificV29();
+    return new com.anysoftkeyboard.devicespecific.DeviceSpecificV33();
   }
 
   @Override
@@ -193,7 +190,7 @@ public class AnyApplication extends MultiDexApplication {
     Logger.i(TAG, "** BUILD_TYPE: " + BuildConfig.BUILD_TYPE);
     Logger.i(TAG, "** DEBUG: " + BuildConfig.DEBUG);
     Logger.i(TAG, "** TESTING_BUILD: " + BuildConfig.TESTING_BUILD);
-    msDeviceSpecific = createDeviceSpecificImplementation(Build.VERSION.SDK_INT);
+    msDeviceSpecific = createDeviceSpecificImplementation();
     Logger.i(
         TAG,
         "Loaded DeviceSpecific "
@@ -399,7 +396,9 @@ public class AnyApplication extends MultiDexApplication {
 
   @CallSuper
   protected void setupCrashHandler(SharedPreferences sp) {
-    JustPrintExceptionHandler globalErrorHandler = new JustPrintExceptionHandler();
+    final Thread.UncaughtExceptionHandler osDefaultHandler =
+        Thread.getDefaultUncaughtExceptionHandler();
+    JustPrintExceptionHandler globalErrorHandler = new JustPrintExceptionHandler(osDefaultHandler);
     RxJavaPlugins.setErrorHandler(globalErrorHandler);
     Thread.setDefaultUncaughtExceptionHandler(globalErrorHandler);
     final Resources resources = getResources();
@@ -408,9 +407,8 @@ public class AnyApplication extends MultiDexApplication {
         resources.getBoolean(R.bool.settings_default_show_chewbacca))) {
       final ChewbaccaUncaughtExceptionHandler chewbaccaUncaughtExceptionHandler =
           new AnyChewbaccaUncaughtExceptionHandler(this, globalErrorHandler, mNotificationDriver);
+      RxJavaPlugins.setErrorHandler(chewbaccaUncaughtExceptionHandler::reportRxError);
       Thread.setDefaultUncaughtExceptionHandler(chewbaccaUncaughtExceptionHandler);
-      RxJavaPlugins.setErrorHandler(
-          e -> chewbaccaUncaughtExceptionHandler.uncaughtException(Thread.currentThread(), e));
 
       if (chewbaccaUncaughtExceptionHandler.performCrashDetectingFlow()) {
         Logger.w(TAG, "Previous crash detected and reported!");
@@ -420,10 +418,9 @@ public class AnyApplication extends MultiDexApplication {
     Logger.setLogProvider(new NullLogProvider());
   }
 
-  public void onPackageChanged(final Intent eventIntent, final AnySoftKeyboard ask) {
-    AddOnsFactory.onExternalPackChanged(
+  public boolean onPackageChanged(final Intent eventIntent) {
+    return AddOnsFactory.onExternalPackChanged(
         eventIntent,
-        ask::onAddOnsCriticalChange,
         mTopRowFactory,
         mBottomRowFactory,
         mExtensionKeyboardFactory,
@@ -439,6 +436,12 @@ public class AnyApplication extends MultiDexApplication {
 
   private static class JustPrintExceptionHandler
       implements Consumer<Throwable>, Thread.UncaughtExceptionHandler {
+    @Nullable private final Thread.UncaughtExceptionHandler mOsDefaultHandler;
+
+    JustPrintExceptionHandler(@Nullable Thread.UncaughtExceptionHandler osDefaultHandler) {
+      mOsDefaultHandler = osDefaultHandler;
+    }
+
     @Override
     public void accept(Throwable throwable) throws Exception {
       throwable.printStackTrace();
@@ -447,13 +450,20 @@ public class AnyApplication extends MultiDexApplication {
 
     @Override
     public void uncaughtException(Thread t, Throwable throwable) {
-      throwable.printStackTrace();
-      Logger.e(
-          "ASK_FATAL",
-          throwable,
-          "Fatal Java error '%s' on thread '%s'",
-          throwable.getMessage(),
-          t.toString());
+      try {
+        throwable.printStackTrace();
+        Logger.e(
+            "ASK_FATAL",
+            throwable,
+            "Fatal Java error '%s' on thread '%s'",
+            throwable.getMessage(),
+            t.toString());
+      } finally {
+        final Looper mainLooper = Looper.getMainLooper();
+        if (mOsDefaultHandler != null && mainLooper != null && mainLooper.getThread() == t) {
+          mOsDefaultHandler.uncaughtException(t, throwable);
+        }
+      }
     }
   }
 

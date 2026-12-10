@@ -26,6 +26,7 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.animation.Animation;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import com.anysoftkeyboard.addons.AddOn;
 import com.anysoftkeyboard.api.KeyCodes;
 import com.anysoftkeyboard.base.utils.Logger;
@@ -77,6 +78,7 @@ public class AnyKeyboardView extends AnyKeyboardViewWithExtraDraw
   private int mExtraBottomOffset;
   private int mWatermarkEdgeX = 0;
   private long mExtensionKeyboardAreaEntranceTime = -1;
+  private boolean mDismissTriggeredByCurrentTouch;
 
   public AnyKeyboardView(Context context, AttributeSet attrs) {
     this(context, attrs, 0);
@@ -205,9 +207,33 @@ public class AnyKeyboardView extends AnyKeyboardViewWithExtraDraw
 
     final Keyboard.Key lastKey = newKeyboard.getKeys().get(newKeyboard.getKeys().size() - 1);
     mWatermarkEdgeX = Keyboard.Key.getEndX(lastKey);
-    mDismissYValue =
-        newKeyboard.getHeight()
-            + getResources().getDimensionPixelOffset(R.dimen.dismiss_keyboard_point);
+    updateDismissYValue(newKeyboard);
+  }
+
+  /**
+   * The Y coordinate (in this view's coordinates) below which a downward drag dismisses the
+   * keyboard. Anchored to the keyboard's bottom edge plus a small margin, but always clamped inside
+   * the view's touchable area so the gesture stays reachable even when the bottom padding is tiny
+   * (e.g. edge-to-edge on newer Android where the nav bar doesn't add padding).
+   */
+  private void updateDismissYValue(@Nullable AnyKeyboard keyboard) {
+    final int keyboardBottom = getPaddingTop() + (keyboard != null ? keyboard.getHeight() : 0);
+    final int margin = getResources().getDimensionPixelOffset(R.dimen.dismiss_keyboard_point);
+    int dismissY = keyboardBottom + margin;
+    final int viewHeight = getHeight();
+    if (viewHeight > 0) {
+      // keep at least 1px of touchable space below the keys, but never beyond the view bottom
+      dismissY = Math.min(dismissY, viewHeight - 1);
+      dismissY = Math.max(dismissY, keyboardBottom);
+    }
+    mDismissYValue = dismissY;
+  }
+
+  @Override
+  public void onSizeChanged(int w, int h, int oldw, int oldh) {
+    super.onSizeChanged(w, h, oldw, oldh);
+    // the touchable area changed (rotation, insets, nav bar) - re-anchor the dismiss line
+    updateDismissYValue(getKeyboard());
   }
 
   @Override
@@ -255,6 +281,7 @@ public class AnyKeyboardView extends AnyKeyboardViewWithExtraDraw
 
     if (action == MotionEvent.ACTION_DOWN) {
       mGestureTypingPathShouldBeDrawn = false;
+      mDismissTriggeredByCurrentTouch = false;
 
       mFirstTouchPoint.x = (int) me.getX();
       mFirstTouchPoint.y = (int) me.getY();
@@ -265,8 +292,16 @@ public class AnyKeyboardView extends AnyKeyboardViewWithExtraDraw
     }
 
     // If the motion event is outside (up or down) the keyboard and it's a MOVE event
-    // coming even before the first MOVE event into the extension/bottom area
-    if (action == MotionEvent.ACTION_MOVE && me.getY() > mDismissYValue) {
+    // coming even before the first MOVE event into the extension/bottom area.
+    // The touch must have started on the keyboard itself (at or above the dismiss
+    // line): touches starting in the bottom system-padding area are taps on dead
+    // space, not swipe-down-to-hide gestures. Only fire once per touch, since a
+    // single swipe generates many MOVE events.
+    if (action == MotionEvent.ACTION_MOVE
+        && !mDismissTriggeredByCurrentTouch
+        && me.getY() > mDismissYValue
+        && mFirstTouchPoint.y <= mDismissYValue) {
+      mDismissTriggeredByCurrentTouch = true;
       MotionEvent cancel =
           MotionEvent.obtain(
               me.getDownTime(),

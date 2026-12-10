@@ -314,6 +314,7 @@
     <string name="key_press_preview_popup_off_summary">لا تُظهر الرموز عند الضغط المطوّل على مفتاح</string>
     <string name="zoom_factor_keys_in_portrait">معامل ارتفاع المفاتيح في الوضع العمودي</string>
     <string name="zoom_factor_keys_in_landscape">معامل ارتفاع المفاتيح في الوضع العرضي</string>
+    <string name="keys_zoom_factor_template">%d%%</string>
     <string name="insert_space_after_word_suggestion_selection">ضع مسافة بعد اختيار المرشح</string>
     <string name="insert_space_after_word_suggestion_selection_on_summary">إدراج مسافة بيضاء بين الكلمات عند اختيار كلمة مقترحة    </string>
     <string name="double_space_to_period">النقر مرتين على مفتاح المسافة يتحول إلى فاصلة</string>
@@ -424,25 +425,7 @@
     <string name="change_symbols_regular">123</string>
     <string name="select_keyboard_popup_title">اختر لوحة مفاتيح </string>
     <!-- dictionaries -->
-    <string name="simley_key_name">مفتاح الأوجه المبتسمة</string>
-    <string name="short_smiley_key_name">مفتاح قصير للأوجه المبتسمة</string>
-    <string name="quick_text_kaomoji">كاوموجي</string>
     <string name="history_quick_text_key_name">التأريخ</string>
-    <string name="default_quick_text_key_name">أوجه مبتسمة بسيطة</string>
-    <string name="unicode_quick_text_key_name">الأوجه المبتسمة</string>
-    <string name="unicode_people_quick_text_key_name">الناس</string>
-    <string name="unicode_gestures_quick_text_key_name">الحركات</string>
-    <string name="unicode_accessories_quick_text_key_name">الأدوات و اللوازم</string>
-    <string name="unicode_animals_quick_text_key_name">الحيوانات</string>
-    <string name="unicode_food_quick_text_key_name">الأكل و الغذاء</string>
-    <string name="unicode_nature_quick_text_key_name">الطبيعة</string>
-    <string name="unicode_transport_quick_text_key_name">النقل</string>
-    <string name="unicode_signs_quick_text_key_name">العلامات</string>
-    <string name="unicode_city_quick_text_key_name">المدينة</string>
-    <string name="unicode_activity_quick_text_key_name">الأنشطة</string>
-    <string name="unicode_office_quick_text_key_name">المكتب</string>
-    <string name="unicode_occasions_quick_text_key_name">المناسبات</string>
-    <string name="unicode_flags_quick_text_key_name">الأعلام</string>
     <string name="multitap_timeout_title">مهلة النقر المتعدد</string>
     <string name="multitap_timeout_summary">المهلة بين النقرات</string>
     <string name="settings_multitap_timeout_disabled">معطّل</string>
@@ -475,6 +458,7 @@
     <!-- User dictionary settings, The titlebar text of the User dictionary settings screen. -->
     <string name="user_dict_settings_titlebar">قاموس المستخدِم</string>
     <string name="user_dict_editor">محرر الكلمات</string>
+    <!-- Ignored words dictionary settings -->
     <!-- abbreviations editor -->
     <string name="abbreviation_dict_settings_titlebar">محرر الكلمات المختصرة</string>
     <string name="abbreviation_dict_editor">محرر الكلمات المختصرة</string>
@@ -608,4 +592,5 @@
     <string name="app_share_title">مرحبا من AnySoftKeyboard</string>
     <string name="click_me_for_easter_egg_info">انقر علي لمفاجأة</string>
     <string name="delete_all_clipboard_entries">تفريغ الحافظة</string>
+    <!-- Holiday and Event Public Notices -->
 </resources>

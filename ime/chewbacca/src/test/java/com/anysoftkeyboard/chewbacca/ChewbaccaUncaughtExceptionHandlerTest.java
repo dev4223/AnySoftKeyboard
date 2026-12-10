@@ -5,6 +5,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.util.Pair;
@@ -18,6 +19,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -161,16 +163,84 @@ public class ChewbaccaUncaughtExceptionHandlerTest {
         new File(app.getFilesDir(), ChewbaccaUncaughtExceptionHandler.NEW_CRASH_FILENAME);
     Assert.assertTrue(newReport.isFile());
     List<String> text = Files.readAllLines(newReport.toPath());
-    Assert.assertEquals(
-        44 /*this is fragile, and can change when crash report is changed*/, text.size());
+    // Verify the crash report has meaningful content (not just empty or minimal)
+    Assert.assertTrue(
+        "Crash report should have substantial content (at least 20 lines), but was " + text.size(),
+        text.size() >= 20);
+    // Verify the header is present
     Assert.assertEquals(
         "Hi. It seems that we have crashed.... Here are some details:", text.get(0));
+    // Verify the header break line is present
     Assert.assertEquals(
         ChewbaccaUncaughtExceptionHandler.HEADER_BREAK_LINE,
         text.stream()
             .filter(ChewbaccaUncaughtExceptionHandler.HEADER_BREAK_LINE::equals)
             .findFirst()
             .orElse(null));
+    // Verify the exception is mentioned in the report
+    Assert.assertTrue(
+        "Report should contain exception information",
+        text.stream().anyMatch(line -> line.contains("IOException") || line.contains("an error")));
+  }
+
+  @Test
+  public void testUnwrapsUndeliverableException() throws Exception {
+    Application app = ApplicationProvider.getApplicationContext();
+    NotificationDriver notificationDriver = Mockito.mock(NotificationDriver.class);
+    TestableChewbaccaUncaughtExceptionHandler underTest =
+        new TestableChewbaccaUncaughtExceptionHandler(app, null, notificationDriver);
+
+    Throwable cause = new OutOfMemoryError("Failed allocation in test");
+    Throwable undeliverable = new io.reactivex.exceptions.UndeliverableException(cause);
+
+    underTest.uncaughtException(Thread.currentThread(), undeliverable);
+
+    File newReport =
+        new File(app.getFilesDir(), ChewbaccaUncaughtExceptionHandler.NEW_CRASH_FILENAME);
+    Assert.assertTrue(newReport.isFile());
+    List<String> text = Files.readAllLines(newReport.toPath());
+    Assert.assertTrue(
+        "Report should contain root cause OutOfMemoryError information",
+        text.stream().anyMatch(line -> line.contains("OutOfMemoryError")));
+    Assert.assertTrue(
+        "Report should contain exception message",
+        text.stream().anyMatch(line -> line.contains("Failed allocation in test")));
+  }
+
+  @Test
+  public void testOsBugOnMainThreadDelegatesToPreviousHandler() {
+    Application app = ApplicationProvider.getApplicationContext();
+    Thread.UncaughtExceptionHandler previousHandler =
+        Mockito.mock(Thread.UncaughtExceptionHandler.class);
+    TestableChewbaccaUncaughtExceptionHandler underTest =
+        new TestableChewbaccaUncaughtExceptionHandler(
+            app, previousHandler, Mockito.mock(NotificationDriver.class));
+    Thread mainThread = Looper.getMainLooper().getThread();
+
+    NullPointerException npe = new NullPointerException("os bug");
+    npe.setStackTrace(
+        new StackTraceElement[] {
+          new StackTraceElement(
+              "android.inputmethodservice.IInputMethodWrapper",
+              "executeMessage",
+              "IInputMethodWrapper.java",
+              123)
+        });
+    underTest.uncaughtException(mainThread, npe);
+    Mockito.verify(previousHandler).uncaughtException(mainThread, npe);
+
+    TimeoutException timeoutException = new TimeoutException("finalize timeout");
+    timeoutException.setStackTrace(
+        new StackTraceElement[] {
+          new StackTraceElement("java.lang.Object", "finalize", "Object.java", 42)
+        });
+    underTest.uncaughtException(mainThread, timeoutException);
+    Mockito.verify(previousHandler).uncaughtException(mainThread, timeoutException);
+
+    Thread workerThread = new Thread("worker");
+    underTest.uncaughtException(workerThread, npe);
+    underTest.uncaughtException(workerThread, timeoutException);
+    Mockito.verifyNoMoreInteractions(previousHandler);
   }
 
   private static class TestableChewbaccaUncaughtExceptionHandler

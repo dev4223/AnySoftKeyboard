@@ -425,26 +425,7 @@
     <string name="change_symbols_regular">123</string>
     <string name="select_keyboard_popup_title">Seleccionar el teclado</string>
     <!-- dictionaries -->
-    <string name="simley_key_name">Tecla de emoticones</string>
-    <string name="short_smiley_key_name">Reducir tecla de emoticones</string>
-    <string name="quick_text_kaomoji">Kaomoji</string>
     <string name="history_quick_text_key_name">Historial</string>
-    <string name="default_quick_text_key_name">Emoticones simples</string>
-    <string name="unicode_quick_text_key_name">Emoticones</string>
-    <string name="unicode_people_quick_text_key_name">Personas</string>
-    <string name="unicode_gestures_quick_text_key_name">Gestos</string>
-    <string name="unicode_accessories_quick_text_key_name">Accesorios</string>
-    <string name="unicode_animals_quick_text_key_name">Animales</string>
-    <string name="unicode_food_quick_text_key_name">Comida</string>
-    <string name="unicode_nature_quick_text_key_name">Naturaleza</string>
-    <string name="unicode_transport_quick_text_key_name">Transporte</string>
-    <string name="unicode_signs_quick_text_key_name">Señales</string>
-    <string name="unicode_city_quick_text_key_name">Ciudad</string>
-    <string name="unicode_scape_quick_text_key_name">Paisaje</string>
-    <string name="unicode_activity_quick_text_key_name">Actividad</string>
-    <string name="unicode_office_quick_text_key_name">Oficina</string>
-    <string name="unicode_occasions_quick_text_key_name">Ocasiones</string>
-    <string name="unicode_flags_quick_text_key_name">Banderas</string>
     <string name="multitap_timeout_title">Tiempo de espera de múltiples pulsaciones</string>
     <string name="multitap_timeout_summary">Tiempo de espera entre pulsaciones de teclas</string>
     <string name="settings_multitap_timeout_disabled">Deshabilitado</string>
@@ -480,6 +461,7 @@
     <!-- User dictionary settings, The titlebar text of the User dictionary settings screen. -->
     <string name="user_dict_settings_titlebar">Diccionario del usuario</string>
     <string name="user_dict_editor">Editor de palabras</string>
+    <!-- Ignored words dictionary settings -->
     <!-- abbreviations editor -->
     <string name="abbreviation_dict_settings_titlebar">Editor de abreviatura</string>
     <string name="abbreviation_dict_editor">Editor de abreviatura</string>
@@ -566,7 +548,7 @@
     <string name="notification_read_contacts_title">¿Puede leer tus contactos?</string>
     <string name="notification_read_contacts_text">Necesitamos poder leer tus contactos, para brindarte una mejor experiencia de auto-completar.</string>
     <string name="wizard_allow_contacts_permission">Permitir sugerencias de escritura basadas en contactos</string>
-    <string name="turn_off_contacts_dictionary">Desactivar el diccionario de contactos</string>
+    <string name="turn_off_contacts_dictionary">Deshabilitar diccionario de contactos</string>
     <string name="read_more_about_permissions">Leer más acerca de los permisos…</string>
     <string name="ask_beta_link_promo">¡Hola! ¿Quieres algo nuevo de <i>AnySoftKeyboard</i> más rápido? ¡Entonces estás de suerte! <i>BETA</i> ¡El canal <i>BETA</i> ya está disponible para <b>TI</b>!\n¡Simplemente regístrate en el enlace de abajo y actualiza a través de la <i>Play Store</i>!\n\nhttps://play.google.com/apps/testing/com.menny.android.anysoftkeyboard \n\nY gracias por ayudar a matar problemas antes de llegar al público.</string>
     <string name="clipboard_fine_select_enabled_toast">Selección de solo texto habilitado. Use las flechas izquierda/derecha.</string>
@@ -651,7 +633,10 @@
     <string name="delete_all_clipboard_entries">Vaciar portapapeles</string>
     <string name="tip_swipe_from_backspace_to_clear">Consejo: ¡puedes deslizar hacia la izquierda desde retroceso para borrar la palabra!</string>
     <string name="notification_read_contacts_ticker">Necesita permiso para contactos</string>
+    <string name="notification_action_approve_permission">Aprobar permiso</string>
+    <string name="notification_action_dismiss_permission">Deshabilitar diccionario de contactos</string>
     <string name="wizard_allow_notification_permission">Permitir notificaciones de AnySoftKeyboard</string>
     <string name="setup_wizard_step_notification_permissions_details">En raras ocasiones (por ejemplo, si la aplicación falla) necesitaremos enviar una notificación al dispositivo. Esto se recomienda, pero no permitir la notificación no afectará el comportamiento de esta aplicación.</string>
     <string name="wizard_skip_notification_permission">No permitir notificaciones</string>
+    <!-- Holiday and Event Public Notices -->
 </resources>

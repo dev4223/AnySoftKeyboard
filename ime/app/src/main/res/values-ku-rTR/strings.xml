@@ -496,26 +496,7 @@
     <string name="change_symbols_regular">١٢٣</string>
     <string name="select_keyboard_popup_title">تەختەکلیل هەڵبژێرە</string>
     <!-- dictionaries -->
-    <string name="simley_key_name">هێمای خەندەکان</string>
-    <string name="short_smiley_key_name">کورتکراوەی هێما</string>
-    <string name="quick_text_kaomoji">خەندەکانی Kaomoji</string>
     <string name="history_quick_text_key_name">مێژوو</string>
-    <string name="default_quick_text_key_name">خەندە سادەکان</string>
-    <string name="unicode_quick_text_key_name">خەندەکان</string>
-    <string name="unicode_people_quick_text_key_name">خەڵک</string>
-    <string name="unicode_gestures_quick_text_key_name">ئاماژەکان</string>
-    <string name="unicode_accessories_quick_text_key_name">یاریدەدەر</string>
-    <string name="unicode_animals_quick_text_key_name">ئاژەڵ</string>
-    <string name="unicode_food_quick_text_key_name">خواردن</string>
-    <string name="unicode_nature_quick_text_key_name">سرووشت</string>
-    <string name="unicode_transport_quick_text_key_name">گواستنەوە</string>
-    <string name="unicode_signs_quick_text_key_name">هێماکان</string>
-    <string name="unicode_city_quick_text_key_name">شار</string>
-    <string name="unicode_scape_quick_text_key_name">دیمەن</string>
-    <string name="unicode_activity_quick_text_key_name">چالاکی</string>
-    <string name="unicode_office_quick_text_key_name">فەرمانگە</string>
-    <string name="unicode_occasions_quick_text_key_name">بۆنەکان</string>
-    <string name="unicode_flags_quick_text_key_name">ئاڵاکان</string>
     <string name="multitap_timeout_title">ماوەی هەمە دەستپێدانان</string>
     <string name="multitap_timeout_summary">ماوەی  نێوان دوگمەکان</string>
     <string name="settings_multitap_timeout_disabled">نا چالاک</string>
@@ -557,6 +538,7 @@
     <!-- User dictionary settings, The titlebar text of the User dictionary settings screen. -->
     <string name="user_dict_settings_titlebar">فەرهەنگی بەکارهێنەر</string>
     <string name="user_dict_editor">دەستکاریکردنی ووشە</string>
+    <!-- Ignored words dictionary settings -->
     <!-- abbreviations editor -->
     <string name="abbreviation_dict_settings_titlebar">دەستکاریکردنی کورتکراوەکان</string>
     <string name="abbreviation_dict_editor">دەستکاریکردنی کورتکراوەکان</string>
@@ -627,7 +609,9 @@
     <string name="setup_wizard_step_three_title">دامەزراندن کۆتاییهات 😊</string>
     <string name="setup_wizard_step_three_details">سوپاس بۆ بەکارهێنانی <b>تەختەکلیلی کوردی</b>
     </string>
-    <string name="setup_wizard_step_three_details_done">     <b>ئێستا ئەتوانی بەکاریبهێنیت 🎉\n ئامادەیە بۆ نووسین</b>
+    <string name="setup_wizard_step_three_details_done">
+
+     <b>ئێستا ئەتوانی بەکاریبهێنیت 🎉\n ئامادەیە بۆ نووسین</b>
     </string>
     <string name="setup_wizard_step_three_details_actions">یان بەدڵی خۆت بەشەکانی تر ڕێکبخەیت
      :
@@ -751,4 +735,5 @@
     <string name="app_share_menu_title">بڵاوکردنەوە لەڕێی</string>
     <string name="app_share_text">یەکێک لە باشترین و خیڕاترین تەختەکلیلەکانی سیستەمی ئەندرۆید کە چەندین تایبەتمەندی جیاواز و پێشکەوتوی تێدایە وەک ڕووکاری هەمەڕەنگ، بەشی سەرەو خواری جیاواز، سەدان ئیممۆجی نایاب بەتەنها لە AnySoftKeyboard.\nدابەزاندن لە گۆگڵ پلەی:\nPlay Store: https://play.google.com/store/apps/details?id=com.menny.android.anysoftkeyboard\nF-Droid: https://f-droid.org/en/packages/com.menny.android.anysoftkeyboard/</string>
     <string name="click_me_for_easter_egg_info">پەنجەبنێ بێرەدا بۆ سوپرایز</string>
+    <!-- Holiday and Event Public Notices -->
 </resources>

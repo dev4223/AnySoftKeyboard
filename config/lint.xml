@@ -58,10 +58,14 @@
         <ignore path="**/strings_do_not_translate.xml" />
         <ignore path="**/layout/*.xml" />
         <ignore path="**/ime/pixel/**/res/*/*.xml" />
+        <ignore path="**/test_values.xml" />
+        <ignore path="**/src/debug/res/**/*.xml" />
     </issue>
 
     <issue id="MissingTranslation" severity="error">
         <ignore path="**/strings_do_not_translate.xml" />
+        <ignore path="**/quick_text_strings*.xml" />
+        <ignore path="**/values-*/quick_text_strings.xml" />
         <ignore path="**/layout/*.xml" />
     </issue>
 

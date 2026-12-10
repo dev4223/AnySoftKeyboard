@@ -2,6 +2,7 @@ wrapper/
 caches/
 build/
 .gradle/
+.kotlin/
 /.idea/
 .DS_Store
 *.iml
@@ -59,5 +60,24 @@ addons/.generated_pack_version
 node_modules
 /dist
 
+#python (addon data-generation scripts)
+__pycache__/
+*.pyc
+
+# IJ Bazel Plugin
+.aswb/
+
 #bazel
 /bazel-*
+
+# personal scratch work area
+scratch/
+
+# vscode plugins ignores
+.metals/
+buildSrc/.metals/
+.kotlin/
+buildSrc/.kotlin/
+
+# secret Hermetiq credentials helper
+tools/hermetiq-credential-helper.*

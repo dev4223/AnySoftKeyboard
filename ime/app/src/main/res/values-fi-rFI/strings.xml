@@ -398,25 +398,7 @@
     <string name="change_symbols_regular">123</string>
     <string name="select_keyboard_popup_title">Valitse näppäimistö</string>
     <!-- dictionaries -->
-    <string name="simley_key_name">Hymiönäppäin</string>
-    <string name="short_smiley_key_name">Lyhyempi hymiönäppäin</string>
-    <string name="quick_text_kaomoji">Kaomoji</string>
     <string name="history_quick_text_key_name">Historia</string>
-    <string name="default_quick_text_key_name">Yksinkertaiset hymiöt</string>
-    <string name="unicode_quick_text_key_name">Hymiöt</string>
-    <string name="unicode_people_quick_text_key_name">Ihmiset</string>
-    <string name="unicode_gestures_quick_text_key_name">Eleet</string>
-    <string name="unicode_animals_quick_text_key_name">Eläimet</string>
-    <string name="unicode_food_quick_text_key_name">Ruoka</string>
-    <string name="unicode_nature_quick_text_key_name">Luonto</string>
-    <string name="unicode_transport_quick_text_key_name">Liikenne</string>
-    <string name="unicode_signs_quick_text_key_name">Merkit</string>
-    <string name="unicode_city_quick_text_key_name">Kaupungit</string>
-    <string name="unicode_scape_quick_text_key_name">Maisema</string>
-    <string name="unicode_activity_quick_text_key_name">Aktiviteetit</string>
-    <string name="unicode_office_quick_text_key_name">Konttori</string>
-    <string name="unicode_occasions_quick_text_key_name">Tapahtumat</string>
-    <string name="unicode_flags_quick_text_key_name">Liput</string>
     <string name="multitap_timeout_title">Moninapautuksen aikakatkaisu</string>
     <string name="multitap_timeout_summary">Aikakatkaisu napautusten välillä</string>
     <string name="settings_multitap_timeout_disabled">Pois käytöstä</string>
@@ -448,6 +430,7 @@
     </string>
     <!-- User dictionary settings -->
     <!-- User dictionary settings, The titlebar text of the User dictionary settings screen. -->
+    <!-- Ignored words dictionary settings -->
     <!-- abbreviations editor -->
     <!-- User dictionary settings. The title of the dialog to add a new word to the user dictionary. -->
     <!-- User dictionary settings. The title of the dialog to edit an existing word in the user dictionary. -->
@@ -468,7 +451,8 @@
         <xliff:g id="message">%s</xliff:g>
     </string>
     <string name="created_mem_dump_file">Muistivedostiedosto luotu:
-        <xliff:g id="file_path">%s</xliff:g></string>
+        <xliff:g id="file_path">%s</xliff:g>
+</string>
     <string name="not_configured_with_click_here">AnySoftKeyboardia ei ole täysin asettu käyttökuntoon.
         Paina tästä asettaaksesi
     </string>
@@ -493,7 +477,8 @@
     <string name="setup_wizard_step_three_title">Mitä seuraavaksi?</string>
     <string name="setup_wizard_step_three_details">Kiitos, että valitsit <i>AnySoftKeyboardin</i>.
     </string>
-    <string name="setup_wizard_step_three_details_done">        <b>Olet valmis 🎉\nMene suosikkisovellukseesi kokeillaksesi sitä.</b>
+    <string name="setup_wizard_step_three_details_done">
+        <b>Olet valmis 🎉\nMene suosikkisovellukseesi kokeillaksesi sitä.</b>
     </string>
     <string name="setup_wizard_step_three_details_actions">Tai voit muokata ja personoida
         näppäimistöä mieleiseksesi:
@@ -555,4 +540,5 @@
     <string name="app_share_menu_title">Jaa AnySoftKeyboard…</string>
     <string name="app_share_text">Saanen suositella avoimen lähdekoodin yksityisyyteen keskittynyttä, ilmaista ja muokattavaa monikielistä Android-näppäimistösovellusta AnySoftKeyboardia.\nHanki täältä:\nPlay-kauppa: https://play.google.com/store/apps/details?id=com.menny.android.anysoftkeyboard\nF-Droid: https://f-droid.org/en/packages/com.menny.android.anysoftkeyboard/</string>
     <string name="click_me_for_easter_egg_info">Klikkaa minua, tiedossa yllätys</string>
+    <!-- Holiday and Event Public Notices -->
 </resources>

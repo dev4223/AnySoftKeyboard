@@ -12,6 +12,7 @@ import android.os.Build;
 import android.text.InputType;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -287,6 +288,120 @@ public class AnySoftKeyboardClipboardTest extends AnySoftKeyboardBaseTest {
     Assert.assertNotNull(latestAlertDialog);
     Assert.assertEquals(2, latestAlertDialog.getListView().getAdapter().getCount());
     Assert.assertTrue(Shadows.shadowOf(latestAlertDialog.getListView()).performItemClick(0));
+
+    List<Integer> contextMenuActions =
+        mAnySoftKeyboardUnderTest.getTestInputConnection().getPerformedContextMenuActions();
+    Assert.assertEquals(3, contextMenuActions.size());
+    Assert.assertEquals(
+        android.R.id.paste, contextMenuActions.get(contextMenuActions.size() - 1).intValue());
+  }
+
+  @Test
+  public void testClipboardShowsOptionsPasteFirstItemFallback() {
+    mAnySoftKeyboardUnderTest.getTestInputConnection().setFailPerformContextMenuAction(true);
+    final String expectedText = "testing something very long";
+    mAnySoftKeyboardUnderTest.simulateTextTyping(expectedText);
+    mAnySoftKeyboardUnderTest.setSelectedText(
+        "testing ".length(), "testing something very".length(), true);
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_COPY);
+    mAnySoftKeyboardUnderTest.setSelectedText(0, "testing ".length(), true);
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_COPY);
+
+    // moving the cursor to the end of the textbox.
+    mAnySoftKeyboardUnderTest.setSelectedText(expectedText.length(), expectedText.length(), true);
+
+    // now, we'll do long-press
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_PASTE_POPUP);
+
+    final AlertDialog latestAlertDialog = GeneralDialogTestUtil.getLatestShownDialog();
+    Assert.assertNotNull(latestAlertDialog);
+    Assert.assertEquals(2, latestAlertDialog.getListView().getAdapter().getCount());
+    Assert.assertTrue(Shadows.shadowOf(latestAlertDialog.getListView()).performItemClick(0));
+
+    List<KeyEvent> sentKeyEvents =
+        mAnySoftKeyboardUnderTest.getTestInputConnection().getSentKeyEvents();
+    KeyEvent releaseEvent = sentKeyEvents.get(sentKeyEvents.size() - 1);
+    KeyEvent downEvent = sentKeyEvents.get(sentKeyEvents.size() - 2);
+    Assert.assertEquals(KeyEvent.KEYCODE_V, downEvent.getKeyCode());
+    Assert.assertEquals(KeyEvent.META_CTRL_ON, downEvent.getMetaState());
+    Assert.assertEquals(KeyEvent.ACTION_DOWN, downEvent.getAction());
+    Assert.assertEquals(KeyEvent.KEYCODE_V, releaseEvent.getKeyCode());
+    Assert.assertEquals(KeyEvent.META_CTRL_ON, releaseEvent.getMetaState());
+    Assert.assertEquals(KeyEvent.ACTION_UP, releaseEvent.getAction());
+  }
+
+  @Test
+  public void testClipboardCopyAndCutUseContextMenuAction() {
+    final String expectedText = "testing something very long";
+    mAnySoftKeyboardUnderTest.simulateTextTyping(expectedText);
+    mAnySoftKeyboardUnderTest.setSelectedText(
+        "testing ".length(), "testing something".length(), true);
+
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_COPY);
+    List<Integer> contextMenuActions =
+        mAnySoftKeyboardUnderTest.getTestInputConnection().getPerformedContextMenuActions();
+    Assert.assertEquals(1, contextMenuActions.size());
+    Assert.assertEquals(android.R.id.copy, contextMenuActions.get(0).intValue());
+
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_CUT);
+    contextMenuActions =
+        mAnySoftKeyboardUnderTest.getTestInputConnection().getPerformedContextMenuActions();
+    Assert.assertEquals(2, contextMenuActions.size());
+    Assert.assertEquals(android.R.id.cut, contextMenuActions.get(1).intValue());
+  }
+
+  @Test
+  public void testDirectClipboardCopyFallback() {
+    mAnySoftKeyboardUnderTest.getTestInputConnection().setFailPerformContextMenuAction(true);
+    final String expectedText = "testing something very long";
+    mAnySoftKeyboardUnderTest.simulateTextTyping(expectedText);
+    mAnySoftKeyboardUnderTest.setSelectedText(
+        "testing ".length(), "testing something".length(), true);
+
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_COPY);
+
+    List<KeyEvent> sentKeyEvents =
+        mAnySoftKeyboardUnderTest.getTestInputConnection().getSentKeyEvents();
+    KeyEvent releaseEvent = sentKeyEvents.get(sentKeyEvents.size() - 1);
+    KeyEvent downEvent = sentKeyEvents.get(sentKeyEvents.size() - 2);
+    Assert.assertEquals(KeyEvent.KEYCODE_C, downEvent.getKeyCode());
+    Assert.assertEquals(KeyEvent.META_CTRL_ON, downEvent.getMetaState());
+    Assert.assertEquals(KeyEvent.ACTION_DOWN, downEvent.getAction());
+    Assert.assertEquals(KeyEvent.KEYCODE_C, releaseEvent.getKeyCode());
+    Assert.assertEquals(KeyEvent.META_CTRL_ON, releaseEvent.getMetaState());
+    Assert.assertEquals(KeyEvent.ACTION_UP, releaseEvent.getAction());
+  }
+
+  @Test
+  public void testDirectClipboardCutFallback() {
+    mAnySoftKeyboardUnderTest.getTestInputConnection().setFailPerformContextMenuAction(true);
+    final String expectedText = "testing something very long";
+    mAnySoftKeyboardUnderTest.simulateTextTyping(expectedText);
+    mAnySoftKeyboardUnderTest.setSelectedText(
+        "testing ".length(), "testing something".length(), true);
+
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_CUT);
+
+    List<KeyEvent> sentKeyEvents =
+        mAnySoftKeyboardUnderTest.getTestInputConnection().getSentKeyEvents();
+    KeyEvent releaseEvent = sentKeyEvents.get(sentKeyEvents.size() - 1);
+    KeyEvent downEvent = sentKeyEvents.get(sentKeyEvents.size() - 2);
+    Assert.assertEquals(KeyEvent.KEYCODE_X, downEvent.getKeyCode());
+    Assert.assertEquals(KeyEvent.META_CTRL_ON, downEvent.getMetaState());
+    Assert.assertEquals(KeyEvent.ACTION_DOWN, downEvent.getAction());
+    Assert.assertEquals(KeyEvent.KEYCODE_X, releaseEvent.getKeyCode());
+    Assert.assertEquals(KeyEvent.META_CTRL_ON, releaseEvent.getMetaState());
+    Assert.assertEquals(KeyEvent.ACTION_UP, releaseEvent.getAction());
+  }
+
+  @Test
+  public void testDirectClipboardPasteFallback() {
+    mAnySoftKeyboardUnderTest.getTestInputConnection().setFailPerformContextMenuAction(true);
+    final String expectedText = "some text";
+    mClipboardManager.setPrimaryClip(
+        new ClipData("ask", new String[] {"text"}, new ClipData.Item(expectedText)));
+
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_PASTE);
 
     List<KeyEvent> sentKeyEvents =
         mAnySoftKeyboardUnderTest.getTestInputConnection().getSentKeyEvents();
@@ -989,5 +1104,74 @@ public class AnySoftKeyboardClipboardTest extends AnySoftKeyboardBaseTest {
     Assert.assertFalse(
         mAnySoftKeyboardUnderTest.getClipboardStripActionProvider().isFullyVisible());
     Assert.assertTrue(mAnySoftKeyboardUnderTest.getClipboardStripActionProvider().isVisible());
+  }
+
+  @Test
+  public void testClipboardPopupDialogHasAttachedWindowToken() {
+    // Setup: copy something so clipboard has entries
+    mAnySoftKeyboardUnderTest.simulateTextTyping("test text");
+    mAnySoftKeyboardUnderTest.setSelectedText(0, "test text".length(), true);
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_COPY);
+
+    // Trigger the clipboard popup dialog
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_PASTE_POPUP);
+
+    final AlertDialog dialog = GeneralDialogTestUtil.getLatestShownDialog();
+    Assert.assertNotNull("Clipboard popup dialog should be shown", dialog);
+    Assert.assertTrue("Dialog should be showing", dialog.isShowing());
+
+    // Verify window attributes are set for attached dialog (prevents auto-close in Chrome/WebView)
+    final WindowManager.LayoutParams lp = dialog.getWindow().getAttributes();
+    Assert.assertNotNull("Window token should be set", lp.token);
+    Assert.assertEquals(
+        "Dialog type should be APPLICATION_ATTACHED_DIALOG",
+        WindowManager.LayoutParams.TYPE_APPLICATION_ATTACHED_DIALOG,
+        lp.type);
+    Assert.assertTrue(
+        "FLAG_ALT_FOCUSABLE_IM should be set",
+        (lp.flags & WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM) != 0);
+    Assert.assertTrue(
+        "FLAG_NOT_FOCUSABLE must be set so the dialog does not steal focus from the target app "
+            + "(otherwise focus theft makes apps like Chrome call hideSoftInput, hiding the IME "
+            + "window and dismissing this attached dialog)",
+        (lp.flags & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) != 0);
+    Assert.assertTrue(
+        "FLAG_WATCH_OUTSIDE_TOUCH should be set",
+        (lp.flags & WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH) != 0);
+  }
+
+  @Test
+  public void testClipboardPopupDialogDismissedOnCloseRequest() {
+    mAnySoftKeyboardUnderTest.simulateTextTyping("test text");
+    mAnySoftKeyboardUnderTest.setSelectedText(0, "test text".length(), true);
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_COPY);
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_PASTE_POPUP);
+
+    final AlertDialog dialog = GeneralDialogTestUtil.getLatestShownDialog();
+    Assert.assertNotNull("Clipboard popup dialog should be shown", dialog);
+    Assert.assertTrue(dialog.isShowing());
+
+    // Back gesture / close request closes the dialog while keeping keyboard open
+    Assert.assertTrue(mAnySoftKeyboardUnderTest.handleCloseRequest());
+    Assert.assertFalse(dialog.isShowing());
+    Assert.assertFalse(mAnySoftKeyboardUnderTest.isKeyboardViewHidden());
+  }
+
+  @Test
+  public void testClipboardPopupDialogDismissedOnHideWindow() {
+    mAnySoftKeyboardUnderTest.simulateTextTyping("test text");
+    mAnySoftKeyboardUnderTest.setSelectedText(0, "test text".length(), true);
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_COPY);
+    mAnySoftKeyboardUnderTest.simulateKeyPress(KeyCodes.CLIPBOARD_PASTE_POPUP);
+
+    final AlertDialog dialog = GeneralDialogTestUtil.getLatestShownDialog();
+    Assert.assertNotNull("Clipboard popup dialog should be shown", dialog);
+    Assert.assertTrue(dialog.isShowing());
+
+    // hideWindow() (e.g. HOME key pressed or app switched) must dismiss popup and hide keyboard
+    mAnySoftKeyboardUnderTest.hideWindow();
+
+    Assert.assertFalse("Popup dialog should be dismissed after hideWindow()", dialog.isShowing());
+    Assert.assertTrue(mAnySoftKeyboardUnderTest.isKeyboardViewHidden());
   }
 }

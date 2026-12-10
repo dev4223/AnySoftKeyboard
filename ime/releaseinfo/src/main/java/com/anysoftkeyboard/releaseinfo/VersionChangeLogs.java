@@ -13,10 +13,42 @@ public class VersionChangeLogs {
     log.add(
         new VersionChangeLog(
             1,
+            14,
+            "",
+            Uri.parse("https://github.com/AnySoftKeyboard/AnySoftKeyboard/milestone/96"),
+            "Move the cursor by sliding along the space bar.",
+            "Option to ignore unwanted words from the main dictionary.",
+            "Native predictive-back support and swipe-down-to-hide fixes on Android 15+.",
+            "Smaller app size via resource shrinking and modularization.",
+            "Support for radical-based input methods. Traditional Chinese pack coming.",
+            "Updated emoji support/layouts and new Unicode currency symbols quick-text tab.",
+            "Clipboard popup theme and auto-close fixes, plus suggestion and crash fixes.",
+            "YABTU.",
+            "Updated translations from the community (at crowdin.net)."));
+
+    log.add(
+        new VersionChangeLog(
+            1,
+            13,
+            "",
+            Uri.parse("https://github.com/AnySoftKeyboard/AnySoftKeyboard/milestone/95"),
+            "Improved gesture-typing memory management - fewer crashes, better performance.",
+            "Improved gesture-typing accuracy.",
+            "Support for 16 KB memory page sizes (Android 15 requirement).",
+            "Minimum Android version is 6.0 (Marshmallow, API level 23).",
+            "Updated emoji data for Android 15+.",
+            "Fixed emoji keyboard crash.",
+            "Better edge-to-edge display support for modern Android versions.",
+            "Various stability improvements and bug fixes.",
+            "YABTU.",
+            "Updated translations from the community (at crowdin.net)."));
+    log.add(
+        new VersionChangeLog(
+            1,
             12,
             "",
             Uri.parse("https://github.com/AnySoftKeyboard/AnySoftKeyboard/milestone/94"),
-            "Support for Android 14.",
+            "Support for Android 15 (API 35).",
             "Improved clipboard support.",
             "Several fixes to the settings app navigation.",
             "Vibration fixes.",

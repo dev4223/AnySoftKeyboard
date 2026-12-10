@@ -1,5 +1,14 @@
+pluginManagement {
+    repositories {
+        google()
+        // Query Google's Maven Central mirror before gradlePluginPortal() so CI runners avoid
+        // Maven Central HTTP 429 rate limits on transitive plugin dependencies.
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        gradlePluginPortal()
+    }
+}
+
 rootProject.name = 'AnySoftKeyboard'
-include ':deployment'
 
 include ':api'
 
@@ -19,6 +28,7 @@ include ':addons:languages:brazilian:pack', ':addons:languages:brazilian:apk'
 include ':addons:languages:bribri:pack', ':addons:languages:bribri:apk'
 include ':addons:languages:bulgarian:pack', ':addons:languages:bulgarian:apk'
 include ':addons:languages:catalan:pack', ':addons:languages:catalan:apk'
+include ':addons:languages:chinese_traditional:pack', ':addons:languages:chinese_traditional:apk'
 include ':addons:languages:coptic:pack', ':addons:languages:coptic:apk'
 include ':addons:languages:croatian:pack', ':addons:languages:croatian:apk'
 include ':addons:languages:czech:pack', ':addons:languages:czech:apk'
@@ -58,6 +68,7 @@ include ':addons:languages:romanian:pack', ':addons:languages:romanian:apk'
 include ':addons:languages:russian2:pack', ':addons:languages:russian2:apk'
 include ':addons:languages:rusyn:pack', ':addons:languages:rusyn:apk'
 include ':addons:languages:sardinian:pack', ':addons:languages:sardinian:apk'
+include ':addons:languages:scottishgaelic:pack', ':addons:languages:scottishgaelic:apk'
 include ':addons:languages:serbian:pack', ':addons:languages:serbian:apk'
 include ':addons:languages:sinhala:pack', ':addons:languages:sinhala:apk'
 include ':addons:languages:slovak:pack', ':addons:languages:slovak:apk'
@@ -86,6 +97,8 @@ include ':ime:base', ':ime:base-rx', ':ime:base-test', ':ime:prefs'
 include ':ime:notification'
 include ':ime:remote', ':ime:fileprovider'
 include ':ime:addons'
+include ':ime:addons:keyboard_themes'
+include ':ime:addons:quick_text'
 include ':ime:dictionaries', ':ime:dictionaries:jnidictionaryv1', ':ime:dictionaries:jnidictionaryv2', ':ime:nextword'
 include ':ime:pixel', ':ime:overlay'
 include ':ime:gesturetyping'
@@ -93,4 +106,5 @@ include ':ime:voiceime'
 include ':ime:releaseinfo'
 include ':ime:chewbacca'
 include ':ime:permissions'
+
 include ':ime:app'

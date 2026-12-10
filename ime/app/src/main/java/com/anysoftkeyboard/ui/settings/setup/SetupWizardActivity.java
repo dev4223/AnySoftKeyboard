@@ -81,7 +81,8 @@ public class SetupWizardActivity extends AppCompatActivity {
   protected void onPostCreate(@Nullable Bundle savedInstanceState) {
     super.onPostCreate(savedInstanceState);
     // applying my very own Edge-Effect color
-    EdgeEffectHacker.brandGlowEffect(this, ContextCompat.getColor(this, R.color.app_accent));
+    EdgeEffectHacker.brandGlowEffect(
+        this, ContextCompat.getColor(this, net.evendanan.pixel.R.color.app_accent));
   }
 
   @Override
@@ -129,8 +130,8 @@ public class SetupWizardActivity extends AppCompatActivity {
 
   @Override
   public void onDestroy() {
-    super.onDestroy();
     mSecureSettingsChangedDisposable.dispose();
+    super.onDestroy();
   }
 
   private static class WizardHandler extends Handler {

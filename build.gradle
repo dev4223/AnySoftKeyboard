@@ -4,25 +4,26 @@ import java.nio.file.Files
 
 System.setProperty("file.encoding", "UTF-8")
 
-def logFile = new File(buildDir.absoluteFile,"build-logging/build-log-${System.currentTimeMillis()}.log")
-gradle.addBuildListener(new BuildLogger(logFile))
 
 buildscript {
     repositories {
         google()
         mavenLocal()
+        // Query Google's Maven Central mirror before repo1.maven.org and plugins.gradle.org so
+        // CI runners avoid Maven Central HTTP 429 rate limits (Gradle Plugin Portal proxies
+        // non-plugin dependencies back to repo.maven.apache.org).
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
         maven { url 'https://repo1.maven.org/maven2' /*maven-central with HTTPS*/ }
         maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
         maven { url "https://plugins.gradle.org/m2/" }
     }
     dependencies {
-        //classpath 'com.android.tools.build:gradle:8.6.1'
-        classpath 'com.android.tools.build:gradle:8.2.0'
-        classpath 'com.github.triplet.gradle:play-publisher:3.7.0'
-        classpath 'net.ltgt.gradle:gradle-errorprone-plugin:4.1.0'
-        classpath 'androidx.navigation:navigation-safe-args-gradle-plugin:2.8.1'
-        classpath 'com.diffplug.spotless:spotless-plugin-gradle:7.0.1'
-        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.0'
+        classpath "com.android.tools.build:gradle:${libs.versions.agp.get()}"
+        classpath "com.github.triplet.gradle:play-publisher:${libs.versions.playPublisher.get()}"
+        classpath "net.ltgt.gradle:gradle-errorprone-plugin:${libs.versions.errorpronePlugin.get()}"
+        classpath "androidx.navigation:navigation-safe-args-gradle-plugin:${libs.versions.navigationSafeArgs.get()}"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${libs.versions.kotlin.get()}"
+        classpath "org.jetbrains.kotlin:compose-compiler-gradle-plugin:${libs.versions.kotlin.get()}"
     }
 }
 
@@ -30,24 +31,21 @@ allprojects {
     repositories {
         google()
         mavenLocal()
-        gradlePluginPortal()
+        // Query Google's Maven Central mirror before repo1.maven.org and gradlePluginPortal() so
+        // CI runners avoid Maven Central HTTP 429 rate limits (gradlePluginPortal() redirects
+        // regular dependencies back to repo.maven.apache.org).
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
         maven { url 'https://repo1.maven.org/maven2' /*maven-central with HTTPS*/ }
+        gradlePluginPortal()
         maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
     }
 }
 
-apply from: "${rootDir}/gradle/emoji_generator.gradle"
 apply from: "${rootDir}/gradle/root_all_projects_ext.gradle"
 apply from: "${rootDir}/gradle/fdroid_yaml_output.gradle"
 
 def cleanOthers = tasks.register("cleanOthers", Delete) {
     delete buildDir
-    //we do not want to delete the current log file
-    logFile.parentFile.listFiles().each {
-        if (it != null && it.absolutePath != logFile.absolutePath) {
-            delete it
-        }
-    }
 
     //deleting all beta/production change-logs
     Stream<Path> files = Files.walk(rootDir.toPath())

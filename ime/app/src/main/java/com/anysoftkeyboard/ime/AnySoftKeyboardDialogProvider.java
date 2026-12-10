@@ -16,7 +16,6 @@
 
 package com.anysoftkeyboard.ime;
 
-import android.content.Context;
 import android.content.DialogInterface;
 import android.view.View;
 import android.view.Window;
@@ -29,7 +28,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import com.anysoftkeyboard.base.utils.Logger;
-import com.menny.android.anysoftkeyboard.R;
 import net.evendanan.pixel.GeneralDialogController;
 
 public abstract class AnySoftKeyboardDialogProvider extends AnySoftKeyboardService {
@@ -41,7 +39,8 @@ public abstract class AnySoftKeyboardDialogProvider extends AnySoftKeyboardServi
   public void onCreate() {
     super.onCreate();
     mGeneralDialogController =
-        new GeneralDialogController(this, R.style.Theme_AskAlertDialog, new ImeDialogPresenter());
+        new GeneralDialogController(
+            this, net.evendanan.pixel.R.style.Theme_AskAlertDialog, new ImeDialogPresenter());
   }
 
   protected void showToastMessage(@StringRes int resId, boolean forShortTime) {
@@ -145,7 +144,7 @@ public abstract class AnySoftKeyboardDialogProvider extends AnySoftKeyboardServi
   private class ImeDialogPresenter implements GeneralDialogController.DialogPresenter {
     @Override
     public void onSetupDialogRequired(
-        Context context, AlertDialog.Builder builder, int optionId, @Nullable Object data) {
+        AlertDialog.Builder builder, int optionId, @Nullable Object data) {
       OptionsDialogData dialogData = (OptionsDialogData) data;
       builder.setCancelable(true);
       builder.setIcon(dialogData.mIcon);
@@ -157,7 +156,7 @@ public abstract class AnySoftKeyboardDialogProvider extends AnySoftKeyboardServi
       getInputView().resetInputView();
 
       if (dialogData.mExtraPresenter != null) {
-        dialogData.mExtraPresenter.onSetupDialogRequired(context, builder, optionId, data);
+        dialogData.mExtraPresenter.onSetupDialogRequired(builder, optionId, data);
       }
     }
 
@@ -165,11 +164,24 @@ public abstract class AnySoftKeyboardDialogProvider extends AnySoftKeyboardServi
     public void beforeDialogShown(@NonNull AlertDialog dialog, @Nullable Object data) {
       OptionsDialogData dialogData = (OptionsDialogData) data;
       Window window = dialog.getWindow();
-      WindowManager.LayoutParams lp = window.getAttributes();
-      lp.token = ((View) getInputView()).getWindowToken();
-      lp.type = WindowManager.LayoutParams.TYPE_APPLICATION_ATTACHED_DIALOG;
-      window.setAttributes(lp);
-      window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+      if (window != null) {
+        WindowManager.LayoutParams lp = window.getAttributes();
+        View inputView = (View) getInputView();
+        if (inputView != null) {
+          lp.token = inputView.getWindowToken();
+        }
+        lp.type = WindowManager.LayoutParams.TYPE_APPLICATION_ATTACHED_DIALOG;
+        // FLAG_NOT_FOCUSABLE: the dialog must NOT steal focus from the target app.
+        // In apps like Chrome/Chromium, when the dialog takes focus, the app detects focus
+        // loss and calls hideSoftInputFromWindow(), causing the IME window to hide and the
+        // attached dialog to dismiss immediately.
+        // Touch events still work on dialog items; WATCH_OUTSIDE_TOUCH detects outside taps.
+        lp.flags |=
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
+                | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
+        window.setAttributes(lp);
+      }
 
       if (dialogData.mExtraPresenter != null) {
         dialogData.mExtraPresenter.beforeDialogShown(dialog, data);

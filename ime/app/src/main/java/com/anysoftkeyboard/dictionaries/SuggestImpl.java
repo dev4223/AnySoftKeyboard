@@ -19,6 +19,7 @@ package com.anysoftkeyboard.dictionaries;
 import android.content.Context;
 import android.text.TextUtils;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import com.anysoftkeyboard.api.KeyCodes;
 import com.anysoftkeyboard.base.utils.Logger;
@@ -57,6 +58,9 @@ public class SuggestImpl implements Suggest {
   private int mPrefMaxSuggestions = 12;
   @NonNull private TagsExtractor mTagsSearcher = TagsExtractorImpl.NO_OP;
   @NonNull private int[] mPriorities = new int[mPrefMaxSuggestions];
+  // pre-allocating the workspace for the edit-distance calculation
+  private final int[] mScoreWorkspace = new int[(Dictionary.MAX_WORD_LENGTH + 1) * 3];
+
   private int mCorrectSuggestionIndex = -1;
   @NonNull private String mLowerOriginalWord = "";
   @NonNull private String mTypedOriginalWord = "";
@@ -123,8 +127,25 @@ public class SuggestImpl implements Suggest {
   public void setupSuggestionsForKeyboard(
       @NonNull List<DictionaryAddOnAndBuilder> dictionaryBuilders,
       @NonNull DictionaryBackgroundLoader.Listener cb) {
+    // Load dictionaries if suggestions are enabled OR if any builder has a radical dictionary
+    // (radical input doesn't depend on normal suggestion settings). When suggestions are disabled
+    // we still need the radical pack loaded; we restrict to radical-bearing builders so we don't
+    // pull in unrelated English dictionaries the user explicitly opted out of.
+    boolean hasRadicalBuilder = false;
+    for (DictionaryAddOnAndBuilder builder : dictionaryBuilders) {
+      if (builder.hasRadicalDictionary()) {
+        hasRadicalBuilder = true;
+        break;
+      }
+    }
     if (mEnabledSuggestions && dictionaryBuilders.size() > 0) {
       mSuggestionsProvider.setupSuggestionsForKeyboard(dictionaryBuilders, cb);
+    } else if (hasRadicalBuilder) {
+      List<DictionaryAddOnAndBuilder> radicalOnly = new ArrayList<>();
+      for (DictionaryAddOnAndBuilder builder : dictionaryBuilders) {
+        if (builder.hasRadicalDictionary()) radicalOnly.add(builder);
+      }
+      mSuggestionsProvider.setupSuggestionsForKeyboard(radicalOnly, cb);
     } else {
       closeDictionaries();
     }
@@ -150,12 +171,13 @@ public class SuggestImpl implements Suggest {
       @NonNull final CharSequence typedWord,
       @NonNull final char[] word,
       final int offset,
-      final int length) {
+      final int length,
+      int[] workspace) {
     final int originalLength = typedWord.length();
     final int lengthDiff = length - originalLength;
 
     return lengthDiff <= maxLengthDiff
-        && IMEUtil.editDistance(typedWord, word, offset, length) <= maxCommonDistance;
+        && IMEUtil.editDistance(typedWord, word, offset, length, workspace) <= maxCommonDistance;
   }
 
   @Override
@@ -167,6 +189,14 @@ public class SuggestImpl implements Suggest {
   @Override
   public List<CharSequence> getNextSuggestions(
       final CharSequence previousWord, final boolean inAllUpperCaseState) {
+    return getNextSuggestions(previousWord, inAllUpperCaseState, null);
+  }
+
+  @Override
+  public List<CharSequence> getNextSuggestions(
+      final CharSequence previousWord,
+      final boolean inAllUpperCaseState,
+      @Nullable final CharSequence radicalCode) {
     if (previousWord.length() == 0) {
       return Collections.emptyList();
     }
@@ -178,12 +208,20 @@ public class SuggestImpl implements Suggest {
     if (isValidWord(previousWord)) {
       final String currentWord = previousWord.toString();
       mSuggestionsProvider.getNextWords(currentWord, mNextSuggestions, mPrefMaxSuggestions);
+    }
+
+    // Also check radical phrase suggestions (CJK next-word prediction)
+    if (mSuggestionsProvider.hasRadicalDictionaries()) {
+      mSuggestionsProvider.getRadicalNextWords(
+          previousWord.toString(),
+          radicalCode == null ? null : radicalCode.toString(),
+          mNextSuggestions,
+          mPrefMaxSuggestions - mNextSuggestions.size());
+    }
+
+    if (!mNextSuggestions.isEmpty()) {
       if (BuildConfig.DEBUG) {
-        Logger.d(
-            TAG,
-            "getNextSuggestions from user-dictionary for '%s' (capital? %s):",
-            previousWord,
-            mIsAllUpperCase);
+        Logger.d(TAG, "getNextSuggestions for '%s' (capital? %s):", previousWord, mIsAllUpperCase);
         for (int suggestionIndex = 0;
             suggestionIndex < mNextSuggestions.size();
             suggestionIndex++) {
@@ -205,7 +243,7 @@ public class SuggestImpl implements Suggest {
         }
       }
     } else {
-      Logger.d(TAG, "getNextSuggestions for '%s' is invalid.", previousWord);
+      Logger.d(TAG, "getNextSuggestions for '%s' found nothing.", previousWord);
     }
     return mNextSuggestions;
   }
@@ -279,6 +317,63 @@ public class SuggestImpl implements Suggest {
   }
 
   @Override
+  public List<CharSequence> getRadicalSuggestions(WordComposer wordComposer) {
+    List<CharSequence> radicalSuggestions = new ArrayList<>();
+    if (!mSuggestionsProvider.hasRadicalDictionaries()) return radicalSuggestions;
+
+    final String typedWord = wordComposer.getTypedWord().toString();
+    if (typedWord.isEmpty()) return radicalSuggestions;
+
+    // Add the typed radicals as the first entry so the user can see what was typed
+    radicalSuggestions.add(typedWord);
+
+    // Query radical dictionaries
+    mSuggestionsProvider.getRadicalSuggestions(
+        wordComposer,
+        (word, wordOffset, wordLength, frequency, from) -> {
+          final String candidate = new String(word, wordOffset, wordLength);
+          radicalSuggestions.add(candidate);
+          return radicalSuggestions.size() < mPrefMaxSuggestions;
+        });
+
+    return radicalSuggestions;
+  }
+
+  @Override
+  public boolean hasRadicalDictionaries() {
+    return mSuggestionsProvider.hasRadicalDictionaries();
+  }
+
+  @Override
+  public boolean anyActiveDictionarySupportsGestureTyping() {
+    return mSuggestionsProvider.anyActiveDictionarySupportsGestureTyping();
+  }
+
+  @Override
+  @NonNull
+  public List<String> getRadicalExactMatches(@NonNull String radicals) {
+    return mSuggestionsProvider.getRadicalExactMatches(radicals);
+  }
+
+  @Override
+  @NonNull
+  public List<CharSequence> getHomophones(@NonNull String character) {
+    List<String> homophones = mSuggestionsProvider.getHomophones(character);
+    return new ArrayList<>(homophones);
+  }
+
+  @Override
+  @Nullable
+  public String getRadicalCode(@NonNull String character) {
+    return mSuggestionsProvider.getRadicalCode(character);
+  }
+
+  @Override
+  public boolean hasHomophoneData() {
+    return mSuggestionsProvider.hasHomophoneData();
+  }
+
+  @Override
   public boolean isValidWord(final CharSequence word) {
     return mSuggestionsProvider.isValidWord(word);
   }
@@ -308,6 +403,21 @@ public class SuggestImpl implements Suggest {
   @Override
   public void removeWordFromUserDictionary(String word) {
     mSuggestionsProvider.removeWordFromUserDictionary(word);
+  }
+
+  @Override
+  public void ignoreWord(String word) {
+    mSuggestionsProvider.ignoreWord(word);
+  }
+
+  @Override
+  public void unignoreWord(String word) {
+    mSuggestionsProvider.unignoreWord(word);
+  }
+
+  @Override
+  public boolean isWordIgnored(CharSequence word) {
+    return mSuggestionsProvider.isWordIgnored(word);
   }
 
   @Override
@@ -354,6 +464,9 @@ public class SuggestImpl implements Suggest {
     // this will be used to hold the currently best split
     private final char[] mBestMatchedWords =
         new char[WordsSplitter.MAX_SPLITS * Dictionary.MAX_WORD_LENGTH];
+
+    // pre-allocating the workspace for the edit-distance calculation
+    private final int[] mScoreWorkspace = new int[(Dictionary.MAX_WORD_LENGTH + 1) * 3];
 
     private SubWordSuggestionCallback(Dictionary.WordCallback callback) {
       mBasicWordCallback = callback;
@@ -425,7 +538,8 @@ public class SuggestImpl implements Suggest {
       // giving bonuses
       if (compareCaseInsensitive(mCurrentSubWord, word, wordOffset, wordLength)) {
         adjustedFrequency = frequency * 4;
-      } else if (haveSufficientCommonality(1, 1, mCurrentSubWord, word, wordOffset, wordLength)) {
+      } else if (haveSufficientCommonality(
+          1, 1, mCurrentSubWord, word, wordOffset, wordLength, mScoreWorkspace)) {
         adjustedFrequency = frequency * 2;
       }
       // only passing if the suggested word is close to the sub-word
@@ -487,7 +601,8 @@ public class SuggestImpl implements Suggest {
           mLowerOriginalWord,
           word,
           wordOffset,
-          wordLength)) {
+          wordLength,
+          mScoreWorkspace)) {
         frequency += POSSIBLE_FIX_THRESHOLD_FREQUENCY;
       }
 

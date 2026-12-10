@@ -10,8 +10,10 @@ const supportedOddOns = [
   ['KeyboardThemes', 'KeyboardTheme', 'themes.xml'],
 ];
 
+const supportedOddOnsSuffixes = supportedOddOns.map((addOn) => addOn[2]);
 export function isAddOnsFile(fileName: string): boolean {
-  return supportedOddOns.some((postFix) => fileName.toLowerCase().endsWith(postFix[2]));
+  const lowerCaseFileName = fileName.toLowerCase();
+  return supportedOddOnsSuffixes.some((postFix) => lowerCaseFileName.endsWith(postFix));
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -68,10 +70,11 @@ export class UniqueAddOnIdChecker implements Checker {
                 try {
                   for (const id of addOns) {
                     if (
-                      filePath.indexOf('ime/app/src/main/res/xml') >= 0 &&
+                      (filePath.indexOf('ime/app/src/main/res/xml') >= 0 ||
+                        filePath.indexOf('ime/addons/quick_text/src/main/res/xml') >= 0) &&
                       filePath.endsWith('/quick_text_keys.xml')
                     ) {
-                      // QuickKeys in the app has multiple implementations
+                      // QuickKeys has multiple implementations
                       continue;
                     }
                     if (idSet.has(id)) {

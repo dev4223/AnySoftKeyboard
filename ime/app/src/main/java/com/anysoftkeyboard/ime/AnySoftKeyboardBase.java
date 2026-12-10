@@ -20,6 +20,7 @@ import android.annotation.SuppressLint;
 import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
 import android.inputmethodservice.InputMethodService;
+import android.os.Build;
 import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.KeyCharacterMap;
@@ -40,6 +41,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.anysoftkeyboard.base.utils.GCUtils;
 import com.anysoftkeyboard.base.utils.Logger;
+import com.anysoftkeyboard.keyboards.views.AnyKeyboardViewWithMiniKeyboard;
 import com.anysoftkeyboard.keyboards.views.KeyboardViewContainerView;
 import com.anysoftkeyboard.keyboards.views.OnKeyboardActionListener;
 import com.anysoftkeyboard.ui.dev.DeveloperUtils;
@@ -49,12 +51,16 @@ import com.menny.android.anysoftkeyboard.BuildConfig;
 import com.menny.android.anysoftkeyboard.R;
 import io.reactivex.disposables.CompositeDisposable;
 import java.util.List;
+import net.evendanan.pixel.GeneralDialogController;
 
 public abstract class AnySoftKeyboardBase extends InputMethodService
-    implements OnKeyboardActionListener {
+    implements OnKeyboardActionListener, GeneralDialogController.OnDialogStateChangedListener {
   protected static final String TAG = "ASK";
 
   protected static final long ONE_FRAME_DELAY = 1000L / 60L;
+
+  private boolean mIsDialogShowing = false;
+  private Object mBackCallbackToken = null;
 
   private static final ExtractedTextRequest EXTRACTED_TEXT_REQUEST = new ExtractedTextRequest();
 
@@ -178,6 +184,16 @@ public abstract class AnySoftKeyboardBase extends InputMethodService
             });
 
     mInputView = mInputViewContainer.getStandardKeyboardView();
+    if (mInputView instanceof AnyKeyboardViewWithMiniKeyboard) {
+      ((AnyKeyboardViewWithMiniKeyboard) mInputView)
+          .setOnPopupShownListener(
+              showing -> {
+                updateBackCallbackState();
+                if (mInputViewContainer != null) {
+                  mInputViewContainer.setDimmed(showing);
+                }
+              });
+    }
     mInputViewContainer.setOnKeyboardActionListener(this);
     setupInputViewWatermark();
 
@@ -216,7 +232,11 @@ public abstract class AnySoftKeyboardBase extends InputMethodService
   protected void onOrientationChanged(int oldOrientation, int newOrientation) {}
 
   private void updateSoftInputWindowLayoutParameters() {
-    final Window window = getWindow().getWindow();
+    // the soft-input window is created in onCreate, but its Dialog may already be gone or
+    // its DecorView detached (for example after the display was taken over by Android-Auto).
+    // Touching the window in that state throws.
+    final Window window = getWindow() == null ? null : getWindow().getWindow();
+    if (window == null) return;
     // Override layout parameters to expand {@link SoftInputWindow} to the entire screen.
     // See {@link InputMethodService#setinputView(View)} and
     // {@link SoftInputWindow#updateWidthHeight(WindowManager.LayoutParams)}.
@@ -307,16 +327,94 @@ public abstract class AnySoftKeyboardBase extends InputMethodService
     while (handleCloseRequest()) {
       Logger.i(TAG, "Still have stuff to close. Trying handleCloseRequest again.");
     }
-    super.hideWindow();
+    try {
+      super.hideWindow();
+    } catch (IllegalArgumentException notAttached) {
+      // InputMethodService.hideWindow() re-configures the soft-input window, and
+      // WindowManagerGlobal throws "View ... not attached to window manager" when the
+      // DecorView was never attached (e.g. the IME was asked to show while a car display
+      // was active). The window is unusable in that state, so there is nothing to hide;
+      // swallowing this keeps the IME service (and its onDestroy) alive.
+      Logger.w(
+          TAG,
+          notAttached,
+          "Input window is not attached to the window manager; ignoring hide request");
+    }
+  }
+
+  /**
+   * Hides the keyboard in response to a direct user gesture (e.g. swipe-down-to-hide).
+   *
+   * <p>On Android 11+ this additionally calls {@link #requestHideSelf(int)}, which routes the hide
+   * request through the system so the focused client's soft-input state is updated too. A plain
+   * {@link #hideWindow()} only hides the IME window locally; on Android 15+ (refactored insets
+   * controller) the system then re-shows the IME shortly after, because the client still believes
+   * the IME is visible.
+   */
+  protected void hideKeyboardFromUserGesture() {
+    hideWindow();
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      requestHideSelf(0);
+    }
   }
 
   @Override
   public void onDestroy() {
+    if (mBackCallbackToken != null) {
+      AnyApplication.getDeviceSpecific()
+          .unregisterBackGestureHandler(getWindow(), mBackCallbackToken);
+      mBackCallbackToken = null;
+    }
     mInputSessionDisposables.dispose();
     if (getInputView() != null) getInputView().onViewNotRequired();
     mInputView = null;
 
     super.onDestroy();
+  }
+
+  @Override
+  public void onDialogStateChanged(boolean isShowing) {
+    mIsDialogShowing = isShowing;
+    updateBackCallbackState();
+  }
+
+  protected boolean hasStuffToClose() {
+    return mIsDialogShowing || isPopupKeyboardShowing();
+  }
+
+  protected boolean isPopupKeyboardShowing() {
+    final var inputView = getInputView();
+    if (inputView instanceof AnyKeyboardViewWithMiniKeyboard) {
+      return ((AnyKeyboardViewWithMiniKeyboard) inputView).isPopupKeyboardShowing();
+    }
+    return false;
+  }
+
+  protected void updateBackCallbackState() {
+    final boolean shouldRegister = hasStuffToClose();
+    if (shouldRegister && mBackCallbackToken == null) {
+      mBackCallbackToken =
+          AnyApplication.getDeviceSpecific()
+              .registerBackGestureHandler(getWindow(), this::handleCloseRequest);
+    } else if (!shouldRegister && mBackCallbackToken != null) {
+      AnyApplication.getDeviceSpecific()
+          .unregisterBackGestureHandler(getWindow(), mBackCallbackToken);
+      mBackCallbackToken = null;
+    }
+  }
+
+  @Override
+  @CallSuper
+  public void onStartInputView(android.view.inputmethod.EditorInfo info, boolean restarting) {
+    super.onStartInputView(info, restarting);
+    updateBackCallbackState();
+  }
+
+  @Override
+  @CallSuper
+  public void onFinishInputView(boolean finishingInput) {
+    super.onFinishInputView(finishingInput);
+    updateBackCallbackState();
   }
 
   @Override

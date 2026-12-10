@@ -84,7 +84,7 @@
             android:label="@string/ime_name"
             android:launchMode="singleTask"
             android:roundIcon="@mipmap/ic_launcher_round"
-            android:theme="@style/Theme.AskApp"
+            android:theme="@style/Theme.AskApp.NoTitle.NoActionBar"
             android:windowSoftInputMode="adjustPan" />
         <activity
             android:name="com.anysoftkeyboard.ui.settings.setup.SetupWizardActivity"
@@ -108,6 +108,11 @@
             android:label="@string/ime_name"
             android:roundIcon="@mipmap/ic_launcher_round"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <provider
+            android:name="com.anysoftkeyboard.dictionaries.content.DictionaryContentProvider"
+            android:authorities="${applicationId}.dictionary"
+            android:exported="false" />
 
     </application>
 

@@ -433,26 +433,7 @@ simplistas    </string>
     <string name="change_symbols_regular">123</string>
     <string name="select_keyboard_popup_title">Selecione o teclado</string>
     <!-- dictionaries -->
-    <string name="simley_key_name">Emoticon de símbolos</string>
-    <string name="short_smiley_key_name">Emoticons pequenos de símbolos</string>
-    <string name="quick_text_kaomoji">Kaomoji</string>
     <string name="history_quick_text_key_name">Histórico</string>
-    <string name="default_quick_text_key_name">Emoticons simples</string>
-    <string name="unicode_quick_text_key_name">Emoticons</string>
-    <string name="unicode_people_quick_text_key_name">Pessoas</string>
-    <string name="unicode_gestures_quick_text_key_name">Gestos</string>
-    <string name="unicode_accessories_quick_text_key_name">Acessórios</string>
-    <string name="unicode_animals_quick_text_key_name">Animais</string>
-    <string name="unicode_food_quick_text_key_name">Comidas</string>
-    <string name="unicode_nature_quick_text_key_name">Natureza</string>
-    <string name="unicode_transport_quick_text_key_name">Transportes</string>
-    <string name="unicode_signs_quick_text_key_name">Sinais</string>
-    <string name="unicode_city_quick_text_key_name">Cidade</string>
-    <string name="unicode_scape_quick_text_key_name">Fugir</string>
-    <string name="unicode_activity_quick_text_key_name">Atividades</string>
-    <string name="unicode_office_quick_text_key_name">Escritório</string>
-    <string name="unicode_occasions_quick_text_key_name">Ocasiões</string>
-    <string name="unicode_flags_quick_text_key_name">Bandeiras</string>
     <string name="multitap_timeout_title">Tempo limite de multi-toque</string>
     <string name="multitap_timeout_summary">Tempo de espera entre os toques na tecla</string>
     <string name="settings_multitap_timeout_disabled">Desabilitado</string>
@@ -492,10 +473,12 @@ simplistas    </string>
     <!-- User dictionary settings, The titlebar text of the User dictionary settings screen. -->
     <string name="user_dict_settings_titlebar">Dicionário do usuário</string>
     <string name="user_dict_editor">Editor de palavras</string>
+    <!-- Ignored words dictionary settings -->
     <!-- abbreviations editor -->
     <string name="abbreviation_dict_settings_titlebar">Editor de abreviatura</string>
     <string name="abbreviation_dict_editor">Editor de abreviatura</string>
-    <string name="abbreviation_dict_word_template">        <i>
+    <string name="abbreviation_dict_word_template">
+        <i>
             <xliff:g id="abbreviation">%s</xliff:g>
         </i>
         \u0020\u2192\u0020
@@ -679,4 +662,5 @@ simplistas    </string>
     <string name="app_share_menu_title">Compartilhar AnySoftKeyboard via</string>
     <string name="app_share_text">Deixe-me recomendar um app de teclado - AnySoftKeyboard para Android, ele é de software livre, focado na privacidade, gratuito, personalizável, e multilíngue.\nBaixe na:\nPlay Store: https://play.google.com/store/apps/details?id=com.menny.android.anysoftkeyboard\nF-Droid: https://f-droid.org/en/packages/com.menny.android.anysoftkeyboard/</string>
     <string name="click_me_for_easter_egg_info">clique aqui para uma surpresa</string>
+    <!-- Holiday and Event Public Notices -->
 </resources>

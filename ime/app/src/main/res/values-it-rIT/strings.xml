@@ -300,6 +300,9 @@
     <string name="key_press_preview_popup_off_summary">Non mostrare pop-up alla pressione del tasto</string>
     <string name="zoom_factor_keys_in_portrait">Fattore altezza tasti in modalità verticale</string>
     <string name="zoom_factor_keys_in_landscape">Fattore altezza tasti in modalità orizzontale</string>
+    <string name="keys_zoom_factor_template">%d%%</string>
+    <string name="bottom_padding_in_dp_title">Scostamento tastiera dal bordo inferiore</string>
+    <string name="bottom_padding_in_dp_template">%d punti</string>
     <string name="insert_space_after_word_suggestion_selection">Spazio dopo scelta del suggerimento</string>
     <string name="insert_space_after_word_suggestion_selection_on_summary">Inserisci uno spazio dopo che è stata selezionata la parola suggerita
     </string>
@@ -423,26 +426,7 @@
     <string name="change_symbols_regular">123</string>
     <string name="select_keyboard_popup_title">Seleziona tastiera</string>
     <!-- dictionaries -->
-    <string name="simley_key_name">Faccine testuali</string>
-    <string name="short_smiley_key_name">Faccine testuali brevi</string>
-    <string name="quick_text_kaomoji">Kaomoji</string>
     <string name="history_quick_text_key_name">Cronologia</string>
-    <string name="default_quick_text_key_name">Emoticon semplici</string>
-    <string name="unicode_quick_text_key_name">Emoticons</string>
-    <string name="unicode_people_quick_text_key_name">Persone</string>
-    <string name="unicode_gestures_quick_text_key_name">Gesti</string>
-    <string name="unicode_accessories_quick_text_key_name">Accessori</string>
-    <string name="unicode_animals_quick_text_key_name">Animali</string>
-    <string name="unicode_food_quick_text_key_name">Cibo</string>
-    <string name="unicode_nature_quick_text_key_name">Natura</string>
-    <string name="unicode_transport_quick_text_key_name">Trasporti</string>
-    <string name="unicode_signs_quick_text_key_name">Segni</string>
-    <string name="unicode_city_quick_text_key_name">Città</string>
-    <string name="unicode_scape_quick_text_key_name">Scenari</string>
-    <string name="unicode_activity_quick_text_key_name">Attività</string>
-    <string name="unicode_office_quick_text_key_name">Ufficio</string>
-    <string name="unicode_occasions_quick_text_key_name">Occasioni</string>
-    <string name="unicode_flags_quick_text_key_name">Bandiere</string>
     <string name="multitap_timeout_title">Intervallo multi-tocco</string>
     <string name="multitap_timeout_summary">Intervallo tra la pressione dei tasti</string>
     <string name="settings_multitap_timeout_disabled">Disattivato</string>
@@ -478,6 +462,7 @@
     <!-- User dictionary settings, The titlebar text of the User dictionary settings screen. -->
     <string name="user_dict_settings_titlebar">Dizionario utente</string>
     <string name="user_dict_editor">Editor di parole</string>
+    <!-- Ignored words dictionary settings -->
     <!-- abbreviations editor -->
     <string name="abbreviation_dict_settings_titlebar">Editor di abbreviazioni</string>
     <string name="abbreviation_dict_editor">Editor di abbreviazioni</string>
@@ -652,4 +637,5 @@
     <string name="wizard_allow_notification_permission">Consenti le notifiche da AnySoftKeyboard</string>
     <string name="setup_wizard_step_notification_permissions_details">In alcuni casi (come arresti anomali dell\'app) abbiamo bisogno di mostrarti una notifica sul tuo dispositivo. Questo è consigliato, ma non consentire le notifiche non influirà sul comportamento dell\'applicazione.</string>
     <string name="wizard_skip_notification_permission">Non consentire le notifiche</string>
+    <!-- Holiday and Event Public Notices -->
 </resources>

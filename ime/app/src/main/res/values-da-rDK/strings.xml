@@ -478,26 +478,7 @@
     <string name="change_symbols_regular">123</string>
     <string name="select_keyboard_popup_title">Vælg tastatur</string>
     <!-- dictionaries -->
-    <string name="simley_key_name">Smiley knap</string>
-    <string name="short_smiley_key_name">Kortere Smiley-tast</string>
-    <string name="quick_text_kaomoji">Kaomoji</string>
     <string name="history_quick_text_key_name">Historik</string>
-    <string name="default_quick_text_key_name">Enkle humørikoner</string>
-    <string name="unicode_quick_text_key_name">Humørikoner</string>
-    <string name="unicode_people_quick_text_key_name">Personer</string>
-    <string name="unicode_gestures_quick_text_key_name">Bevægelser</string>
-    <string name="unicode_accessories_quick_text_key_name">Tilbehør</string>
-    <string name="unicode_animals_quick_text_key_name">Dyr</string>
-    <string name="unicode_food_quick_text_key_name">Mad</string>
-    <string name="unicode_nature_quick_text_key_name">Natur</string>
-    <string name="unicode_transport_quick_text_key_name">Transport</string>
-    <string name="unicode_signs_quick_text_key_name">Skilte</string>
-    <string name="unicode_city_quick_text_key_name">By</string>
-    <string name="unicode_scape_quick_text_key_name">Scener</string>
-    <string name="unicode_activity_quick_text_key_name">Aktivitet</string>
-    <string name="unicode_office_quick_text_key_name">Kontor</string>
-    <string name="unicode_occasions_quick_text_key_name">Anledninger</string>
-    <string name="unicode_flags_quick_text_key_name">Flag</string>
     <string name="multitap_timeout_title">Multi-tap timeout</string>
     <string name="multitap_timeout_summary">Timeout mellem de vigtigste taste faner</string>
     <string name="settings_multitap_timeout_disabled">Deaktiveret</string>
@@ -539,10 +520,12 @@
     <!-- User dictionary settings, The titlebar text of the User dictionary settings screen. -->
     <string name="user_dict_settings_titlebar">Brugerordbog</string>
     <string name="user_dict_editor">Ord editor</string>
+    <!-- Ignored words dictionary settings -->
     <!-- abbreviations editor -->
     <string name="abbreviation_dict_settings_titlebar">Forkortelsesredigering</string>
     <string name="abbreviation_dict_editor">Forkortelsesredigering</string>
-    <string name="abbreviation_dict_word_template">        <i>
+    <string name="abbreviation_dict_word_template">
+        <i>
             <xliff:g id="abbreviation">%s</xliff:g>
         </i>
         \u0020\u2192\u0020
@@ -628,7 +611,8 @@
     <string name="setup_wizard_step_three_title">Hvad er næste skridt?</string>
     <string name="setup_wizard_step_three_details">Tak for at vælge <i>AnySoftKeyboard</i>.
     </string>
-    <string name="setup_wizard_step_three_details_done">        <b>du er færdig 🎉\nStart din favorit-app og prøv det.</b>
+    <string name="setup_wizard_step_three_details_done">
+        <b>du er færdig 🎉\nStart din favorit-app og prøv det.</b>
     </string>
     <string name="setup_wizard_step_three_details_actions">Eller du kan tilpasse og personliggøre
         tastaturet efter din smag:
@@ -755,4 +739,5 @@
     <string name="app_share_text">Lad mig anbefale den open source, privatlivfokuseret, gratis, tilpasningsdygtige, flersproget Android tastatur-app AnySoftKeyboard.\nHent den fra:\nPlay Butik: https://play.google.com/store/apps/details?id=com.menny.android.anysoftkeyboard\nF-Droid: https://f-droid.org/en/packages/com.menny.android.android.anysoftkeyboard /</string>
     <string name="click_me_for_easter_egg_info">klik på mig for en overraskelse</string>
     <string name="wizard_skip_notification_permission">Tillad ikke notifikationer</string>
+    <!-- Holiday and Event Public Notices -->
 </resources>

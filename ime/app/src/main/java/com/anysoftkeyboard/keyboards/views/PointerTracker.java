@@ -19,18 +19,29 @@ package com.anysoftkeyboard.keyboards.views;
 import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import com.anysoftkeyboard.api.KeyCodes;
+import com.anysoftkeyboard.base.utils.Logger;
 import com.anysoftkeyboard.keyboards.AnyKeyboard.AnyKey;
 import com.anysoftkeyboard.keyboards.Keyboard;
 import com.anysoftkeyboard.keyboards.views.AnyKeyboardViewBase.KeyPressTimingHandler;
 import java.util.Locale;
 
 class PointerTracker {
+  private static final String TAG = "PointerTracker";
+
   static class SharedPointerTrackersData {
     int lastSentKeyIndex = NOT_A_KEY;
 
     int delayBeforeKeyRepeatStart;
     int longPressKeyTimeout;
     int multiTapKeyTimeout;
+    boolean applyTouchTrajectoryCorrection = true;
+
+    /** Cursor control: dragging along the space bar sends ← / →. */
+    boolean spaceBarSlideMovesCursor = false;
+
+    /** Horizontal distance (px) per cursor step while sliding on the space bar. */
+    int spaceBarSlideStepPx = 30;
   }
 
   interface UIProxy {
@@ -47,6 +58,11 @@ class PointerTracker {
 
   // Miscellaneous constants
   private static final int NOT_A_KEY = AnyKeyboardViewBase.NOT_A_KEY;
+  private static final long FAST_TAP_THRESHOLD_MS = 80L;
+  private static final float VELOCITY_HYSTERESIS_MULTIPLIER_SQUARED = 2.25f; // 1.5x distance
+  private static final float DOWNWARD_BIAS_MULTIPLIER_SQUARED = 1.44f; // 1.2x distance
+  private static final float BLEND_DOWN_WEIGHT = 0.6f;
+  private static final float BLEND_UP_WEIGHT = 0.4f;
 
   private final UIProxy mProxy;
   private final KeyPressTimingHandler mHandler;
@@ -77,6 +93,11 @@ class PointerTracker {
 
   // pressed key
   private int mPreviousKey = NOT_A_KEY;
+
+  // Touch trajectory start coordinates and time
+  private int mStartX;
+  private int mStartY;
+  private long mDownTime;
 
   // This class keeps track of a key index and a position where this pointer is.
   private static class KeyState {
@@ -238,13 +259,30 @@ class PointerTracker {
   //        }
   //    }
 
+  /** True while this pointer is dragging along the space bar to move the cursor. */
+  private boolean mSpaceBarSliding;
+
+  /** The down event was on the space bar, and space-bar sliding is enabled. */
+  private boolean mMaySlideOnSpaceBar;
+
+  private int mSpaceBarSlideLastX;
+
   void onDownEvent(int x, int y, long eventTime) {
+    mStartX = x;
+    mStartY = y;
+    mSpaceBarSliding = false;
+    mSpaceBarSlideLastX = x;
+    mDownTime = eventTime;
     int keyIndex = mKeyState.onDownKey(x, y);
     mKeyboardLayoutHasBeenChanged = false;
     mKeyAlreadyProcessed = false;
     mIsRepeatableKey = false;
     mKeyCodesInPathLength = -1;
     checkMultiTap(eventTime, keyIndex);
+    mMaySlideOnSpaceBar =
+        mSharedPointerTrackersData.spaceBarSlideMovesCursor
+            && isValidKeyIndex(keyIndex)
+            && mKeys[keyIndex].getPrimaryCode() == KeyCodes.SPACE;
     if (mListener != null && isValidKeyIndex(keyIndex)) {
       AnyKey key = (AnyKey) mKeys[keyIndex];
       final int codeAtIndex = key.getCodeAtIndex(0, mKeyDetector.isKeyShifted(key));
@@ -280,6 +318,7 @@ class PointerTracker {
   }
 
   void onMoveEvent(int x, int y, long eventTime) {
+    if (handleSpaceBarSlide(x, y)) return;
     if (mProxy.isAtTwoFingersState()) {
       mKeyCodesInPathLength = -1;
     } else if (canDoGestureTyping()) {
@@ -311,7 +350,7 @@ class PointerTracker {
         }
         keyState.onMoveToNewKey(keyIndex, x, y);
         startLongPressTimer(keyIndex);
-      } else if (!isMinorMoveBounce(x, y, keyIndex)) {
+      } else if (!isMinorMoveBounce(x, y, keyIndex, eventTime)) {
         // The pointer has been slid in to the new key from the previous key, we must call
         // onRelease() first to notify that the previous key has been released, then call
         // onPress() to notify that the new key is being pressed.
@@ -341,7 +380,7 @@ class PointerTracker {
         }
       }
     } else {
-      if (oldKey != null && !isMinorMoveBounce(x, y, keyIndex)) {
+      if (oldKey != null && !isMinorMoveBounce(x, y, keyIndex, eventTime)) {
         // The pointer has been slid out from the previous key, we must call onRelease() to
         // notify that the previous key has been released.
         if (mListener != null) {
@@ -358,20 +397,100 @@ class PointerTracker {
     showKeyPreviewAndUpdateKey(keyState.getKeyIndex());
   }
 
+  /**
+   * Moves the cursor while the finger slides along the space bar. Returns true while sliding (the
+   * move is consumed: no key changes, no space on release).
+   */
+  private boolean handleSpaceBarSlide(int x, int y) {
+    if (!mMaySlideOnSpaceBar || mKeyAlreadyProcessed || mListener == null) return false;
+    if (mProxy.isAtTwoFingersState()) {
+      // a second finger takes this touch out of cursor sliding, for good.
+      final boolean wasSliding = mSpaceBarSliding;
+      if (wasSliding) {
+        endSpaceBarSlide();
+      } else {
+        mMaySlideOnSpaceBar = false;
+      }
+      return wasSliding;
+    }
+    final int step = mSharedPointerTrackersData.spaceBarSlideStepPx;
+    if (!mSpaceBarSliding) {
+      final Keyboard.Key currentKey = getKey(mKeyState.getKeyIndex());
+      if (currentKey == null || currentKey.getPrimaryCode() != KeyCodes.SPACE) {
+        // the pointer left the space bar before a slide started: it is tracking another key now.
+        mMaySlideOnSpaceBar = false;
+        return false;
+      }
+      final int distanceX = Math.abs(x - mStartX);
+      // a slide starts with a mostly-horizontal move. Once started, vertical drift is fine.
+      if (distanceX < step || distanceX <= Math.abs(y - mStartY)) return false;
+      mSpaceBarSliding = true;
+      mHandler.cancelLongPressTimer();
+      mProxy.hidePreview(mKeyState.getKeyIndex(), this);
+    }
+    while (x - mSpaceBarSlideLastX >= step) {
+      mListener.onKey(KeyCodes.ARROW_RIGHT, null, 0, null, true);
+      mSpaceBarSlideLastX += step;
+    }
+    while (mSpaceBarSlideLastX - x >= step) {
+      mListener.onKey(KeyCodes.ARROW_LEFT, null, 0, null, true);
+      mSpaceBarSlideLastX -= step;
+    }
+    return true;
+  }
+
+  /** Ends a slide: the pointer is done, it will not type a space or track keys anymore. */
+  private void endSpaceBarSlide() {
+    mSpaceBarSliding = false;
+    mMaySlideOnSpaceBar = false;
+    // un-pressing the space bar now: the key state is frozen once the pointer is processed.
+    showKeyPreviewAndUpdateKey(NOT_A_KEY);
+    if (mListener != null) mListener.onRelease(KeyCodes.SPACE);
+    setAlreadyProcessed();
+  }
+
   void onUpEvent(int x, int y, long eventTime) {
     final OnKeyboardActionListener listener = mListener;
+    final int oldKeyIndex = mPreviousKey;
     mHandler.cancelAllMessages();
     mProxy.hidePreview(mKeyState.getKeyIndex(), this);
     showKeyPreviewAndUpdateKey(NOT_A_KEY);
+    if (mSpaceBarSliding) {
+      // The slide moved the cursor; releasing it must not type a space.
+      endSpaceBarSlide();
+      return;
+    }
+    // this may be a release forced by another pointer, with the finger still down.
+    mMaySlideOnSpaceBar = false;
     if (mKeyAlreadyProcessed) {
       return;
     }
     int keyIndex = mKeyState.onUpKey(x, y);
-    if (isMinorMoveBounce(x, y, keyIndex)) {
+    if (isMinorMoveBounce(x, y, keyIndex, eventTime)) {
+      int downKeyIndex = mKeyState.getKeyIndex();
+      if (downKeyIndex != keyIndex) {
+        Logger.d(
+            TAG,
+            "onUpEvent: Touch trajectory corrected key index %d to down-key %d",
+            keyIndex,
+            downKeyIndex);
+      }
       // Use previous fixed key index and coordinates.
-      keyIndex = mKeyState.getKeyIndex();
+      keyIndex = downKeyIndex;
       x = mKeyState.getKeyX();
       y = mKeyState.getKeyY();
+    } else if (mSharedPointerTrackersData.applyTouchTrajectoryCorrection
+        && !isInGestureTyping()
+        && (eventTime - mDownTime) <= FAST_TAP_THRESHOLD_MS) {
+      x = Math.round(BLEND_DOWN_WEIGHT * mStartX + BLEND_UP_WEIGHT * x);
+      y = Math.round(BLEND_DOWN_WEIGHT * mStartY + BLEND_UP_WEIGHT * y);
+      keyIndex = mKeyState.onUpKey(x, y);
+    }
+    if (listener != null && isValidKeyIndex(oldKeyIndex) && oldKeyIndex != keyIndex) {
+      Keyboard.Key oldKey = getKey(oldKeyIndex);
+      if (oldKey != null) {
+        listener.onRelease(oldKey.getCodeAtIndex(0, mKeyDetector.isKeyShifted(oldKey)));
+      }
     }
     if (mIsRepeatableKey) {
       // we just need to report up
@@ -398,6 +517,8 @@ class PointerTracker {
 
   void onCancelEvent() {
     mKeyCodesInPathLength = -1;
+    mSpaceBarSliding = false;
+    mMaySlideOnSpaceBar = false;
     mHandler.cancelAllMessages();
     int keyIndex = mKeyState.getKeyIndex();
     mProxy.hidePreview(keyIndex, this);
@@ -423,12 +544,21 @@ class PointerTracker {
     return mKeyState.getLastY();
   }
 
-  private boolean isMinorMoveBounce(int x, int y, int newKey) {
+  private boolean isMinorMoveBounce(int x, int y, int newKey, long eventTime) {
     int curKey = mKeyState.getKeyIndex();
     if (newKey == curKey) {
       return true;
     } else if (isValidKeyIndex(curKey)) {
-      return getSquareDistanceToKeyEdge(x, y, mKeys[curKey]) < mKeyHysteresisDistanceSquared;
+      float thresholdMultiplierSquared = 1.0f;
+      if (mSharedPointerTrackersData.applyTouchTrajectoryCorrection
+          && (eventTime - mDownTime) <= FAST_TAP_THRESHOLD_MS) {
+        thresholdMultiplierSquared *= VELOCITY_HYSTERESIS_MULTIPLIER_SQUARED;
+        if (y > mStartY) {
+          thresholdMultiplierSquared *= DOWNWARD_BIAS_MULTIPLIER_SQUARED;
+        }
+      }
+      return getSquareDistanceToKeyEdge(x, y, mKeys[curKey])
+          < (mKeyHysteresisDistanceSquared * thresholdMultiplierSquared);
     } else {
       return false;
     }

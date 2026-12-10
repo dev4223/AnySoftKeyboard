@@ -36,6 +36,7 @@ import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.annotation.VisibleForTesting;
 import androidx.annotation.XmlRes;
 import com.anysoftkeyboard.base.utils.Logger;
 import java.io.IOException;
@@ -139,8 +140,7 @@ public abstract class AddOnsFactory<E extends AddOn> {
     }
   }
 
-  public static void onExternalPackChanged(
-      Intent eventIntent, OnCriticalAddOnChangeListener ime, AddOnsFactory<?>... factories) {
+  public static boolean onExternalPackChanged(Intent eventIntent, AddOnsFactory<?>... factories) {
     boolean cleared = false;
     for (AddOnsFactory<?> factory : factories) {
       try {
@@ -155,7 +155,7 @@ public abstract class AddOnsFactory<E extends AddOn> {
         Logger.w("AddOnsFactory", e, "Failed to notify onExternalPackChanged on %s", factory);
       }
     }
-    if (cleared) ime.onAddOnsCriticalChange();
+    return cleared;
   }
 
   public static void onConfigurationChanged(
@@ -216,6 +216,10 @@ public abstract class AddOnsFactory<E extends AddOn> {
 
   private boolean isEventRequiresCacheRefresh(Intent eventIntent) throws NameNotFoundException {
     String action = eventIntent.getAction();
+    if (Intent.ACTION_USER_UNLOCKED.equals(action)) {
+      Logger.d(mTag, "After device unlock!");
+      return true;
+    }
     String packageNameSchemePart = eventIntent.getData().getSchemeSpecificPart();
     if (Intent.ACTION_PACKAGE_ADDED.equals(action)) {
       // will reset only if the new package has my addons
@@ -376,6 +380,11 @@ public abstract class AddOnsFactory<E extends AddOn> {
 
     final List<E> externalAddOns = new ArrayList<>();
 
+    // Other installed AnySoftKeyboard builds export their bundled packs too. Those are keyboards,
+    // not add-on packs, and their add-ons share IDs with ours, which produces duplicate entries
+    // that toggle together.
+    final Set<String> otherImePackages = getOtherInputMethodPackages(mContext);
+
     for (final ResolveInfo receiver : broadcastReceivers) {
       if (receiver.activityInfo == null) {
         Logger.e(
@@ -396,6 +405,11 @@ public abstract class AddOnsFactory<E extends AddOn> {
         // Skipping external packages
         continue;
       }
+      if (otherImePackages.contains(receiver.activityInfo.packageName)) {
+        Logger.d(
+            mTag, "Skipping add-ons of another keyboard app %s", receiver.activityInfo.packageName);
+        continue;
+      }
       try {
         final Context externalPackageContext =
             mContext.createPackageContext(
@@ -410,6 +424,22 @@ public abstract class AddOnsFactory<E extends AddOn> {
     }
 
     return externalAddOns;
+  }
+
+  /** The packages, other than this app, that are input methods themselves. */
+  @VisibleForTesting
+  static Set<String> getOtherInputMethodPackages(@NonNull Context context) {
+    final PackageManager packageManager = context.getPackageManager();
+    final String ownPackageName = context.getPackageName();
+    final Set<String> packages = new HashSet<>();
+    for (final ResolveInfo ime :
+        packageManager.queryIntentServices(new Intent("android.view.InputMethod"), 0)) {
+      if (ime.serviceInfo != null
+          && !ownPackageName.equalsIgnoreCase(ime.serviceInfo.packageName)) {
+        packages.add(ime.serviceInfo.packageName);
+      }
+    }
+    return Collections.unmodifiableSet(packages);
   }
 
   private List<E> getAddOnsFromLocalResId(int addOnsResId) {
@@ -528,10 +558,6 @@ public abstract class AddOnsFactory<E extends AddOn> {
       boolean isHidden,
       int sortIndex,
       AttributeSet attrs);
-
-  public interface OnCriticalAddOnChangeListener {
-    void onAddOnsCriticalChange();
-  }
 
   private static final class AddOnsComparator implements Comparator<AddOn>, Serializable {
     static final long serialVersionUID = 1276823L;

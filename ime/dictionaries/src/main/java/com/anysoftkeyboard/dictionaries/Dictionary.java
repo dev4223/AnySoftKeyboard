@@ -1362,10 +1362,16 @@ public abstract class Dictionary {
   private volatile boolean mLoadingResources = true;
   protected final Object mResourceMonitor = new Object();
   private final CharSequence mDictionaryName;
+  private final boolean mSupportsGestureTyping;
   private AtomicBoolean mClosed = new AtomicBoolean(false);
 
   protected Dictionary(CharSequence dictionaryName) {
+    this(dictionaryName, true);
+  }
+
+  protected Dictionary(CharSequence dictionaryName, boolean supportsGestureTyping) {
     mDictionaryName = dictionaryName;
+    mSupportsGestureTyping = supportsGestureTyping;
   }
 
   protected boolean isLoading() {
@@ -1389,6 +1395,21 @@ public abstract class Dictionary {
    * @return true if the word exists, false otherwise
    */
   public abstract boolean isValidWord(CharSequence word);
+
+  /**
+   * Checks if the given character array occurs in the dictionary
+   *
+   * @param word the character array containing the word
+   * @param offset the start offset in the array
+   * @param length the number of characters
+   * @return true if the word exists, false otherwise
+   */
+  public boolean isValidWord(char[] word, int offset, int length) {
+    if (word == null || length <= 0 || offset < 0 || offset + length > word.length) {
+      return false;
+    }
+    return isValidWord(new String(word, offset, length));
+  }
 
   /**
    * Compares the contents of the character array with the typed word and returns true if they are
@@ -1456,6 +1477,14 @@ public abstract class Dictionary {
         mLoadingResources = false;
       }
     }
+  }
+
+  /**
+   * Returns true if this dictionary provides a whole-word vocabulary suitable for gesture (swipe)
+   * typing. Defaults to true.
+   */
+  public boolean supportsGestureTyping() {
+    return mSupportsGestureTyping;
   }
 
   protected abstract void loadAllResources();

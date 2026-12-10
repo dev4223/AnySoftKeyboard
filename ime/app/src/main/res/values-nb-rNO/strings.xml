@@ -370,25 +370,7 @@
     <string name="change_symbols_regular">123</string>
     <string name="select_keyboard_popup_title">Velg tastatur</string>
     <!-- dictionaries -->
-    <string name="simley_key_name">Smilefjestast</string>
-    <string name="short_smiley_key_name">Kortere smilefjestast</string>
     <string name="history_quick_text_key_name">Historikk</string>
-    <string name="default_quick_text_key_name">Enkle uttrykksikoner</string>
-    <string name="unicode_quick_text_key_name">Uttrykksikoner</string>
-    <string name="unicode_people_quick_text_key_name">Mennesker</string>
-    <string name="unicode_gestures_quick_text_key_name">Bevegelser</string>
-    <string name="unicode_accessories_quick_text_key_name">Tilbehør</string>
-    <string name="unicode_animals_quick_text_key_name">Dyr</string>
-    <string name="unicode_food_quick_text_key_name">Mat</string>
-    <string name="unicode_nature_quick_text_key_name">Natur</string>
-    <string name="unicode_transport_quick_text_key_name">Transport</string>
-    <string name="unicode_signs_quick_text_key_name">Tegn</string>
-    <string name="unicode_city_quick_text_key_name">By</string>
-    <string name="unicode_scape_quick_text_key_name">Scener</string>
-    <string name="unicode_activity_quick_text_key_name">Aktivitet</string>
-    <string name="unicode_office_quick_text_key_name">Kontor</string>
-    <string name="unicode_occasions_quick_text_key_name">Anledninger</string>
-    <string name="unicode_flags_quick_text_key_name">Flagg</string>
     <string name="multitap_timeout_title">Tidsavbrudd for multi-trykk</string>
     <string name="multitap_timeout_summary">Tidsavbrudd mellom tastetrykk</string>
     <string name="settings_multitap_timeout_disabled">Deaktivert</string>
@@ -421,6 +403,7 @@
     <!-- User dictionary settings, The titlebar text of the User dictionary settings screen. -->
     <string name="user_dict_settings_titlebar">Brukerordliste</string>
     <string name="user_dict_editor">Ordredigering</string>
+    <!-- Ignored words dictionary settings -->
     <!-- abbreviations editor -->
     <string name="abbreviation_dict_settings_titlebar">Forkortelsesredigering</string>
     <string name="abbreviation_dict_editor">Forkortelsesredigering</string>
@@ -464,7 +447,8 @@
     <string name="setup_wizard_step_two_action">Bytt aktive tastaturer</string>
     <string name="setup_wizard_step_three_details">Takk for at du valgte <i>AnySoftKeyboard</i>.
     </string>
-    <string name="setup_wizard_step_three_details_done">        <b>Du er ferdig 🎉\nGå til favorittappen din for å prøve det ut.</b>
+    <string name="setup_wizard_step_three_details_done">
+        <b>Du er ferdig 🎉\nGå til favorittappen din for å prøve det ut.</b>
     </string>
     <string name="setup_wizard_step_three_action_languages">Still inn språk…</string>
     <string name="setup_wizard_step_three_action_themes">Velg tema…</string>
@@ -549,4 +533,5 @@
     <string name="aosp_dark_theme_description">AOSP-inspirert tastaturtema med mørke farger</string>
     <string name="aosp_light_theme_name">Lyst AOSP-tema</string>
     <string name="aosp_light_theme_description">AOSP-inspirert tastaturtema med lyse farger</string>
+    <!-- Holiday and Event Public Notices -->
 </resources>
